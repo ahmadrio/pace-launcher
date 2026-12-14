@@ -100,7 +100,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
   - Desain: `docs/superpowers/specs/2026-12-14-tahap-26-design.md`
   - Rencana: `docs/superpowers/plans/2026-12-14-tahap-26.md`
   - Ledger: `docs/superpowers/plans/2026-12-14-tahap-26-ledger.md`
-- **Tahap 27** (klik Install mengunduh, memasang, dan membuka ulang PACE) selesai di branch `tahap-27` (14 Des 2026). Merge, push, dan rilis menunggu keputusan Pace.
+- **Tahap 27** (klik Install mengunduh, memasang, dan membuka ulang PACE) selesai, di-merge ke `main`, dan dirilis sebagai **v1.2.0** (14 Des 2026, disetujui Pace: "ya, merge, push, dan rilis v1.2.0"): https://github.com/ahmadrio/pace-launcher/releases/tag/v1.2.0.
   - Desain: `docs/superpowers/specs/2026-12-14-tahap-27-design.md`
   - Ledger: `docs/superpowers/plans/2026-12-14-tahap-27-ledger.md`
 
@@ -334,7 +334,9 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
 - **Jangan panggil `NSApp.terminate` dari `Task` main actor:** dengan sync menyala, `applicationShouldTerminate` menunggu backup yang tidak pernah mendapat giliran, dan PACE membeku. Pakai `RunLoop.main.perform`.
 - **Sertifikat kini dua kali lebih penting:** rilis dengan sertifikat lain ditolak oleh updater versi lama.
 - **Uji:** `PACEUpdateDownloadOverride` (URL DMG lokal) bersama `PACEUpdatesURLOverride`. DMG uji: salin app, ubah versinya, tanda tangani ulang, `diskutil image create from`.
-- v1.1.0 dan sebelumnya masih membuka halaman rilis, jadi perlu sekali update manual ke versi yang memuat tahap ini.
+- v1.1.0 dan sebelumnya masih membuka halaman rilis, jadi perlu sekali update manual ke v1.2.0.
+- **Rilis v1.2.0 (14 Des 2026):** DMG dari `9f669ef` (tag `v1.2.0`, annotated), SHA-256 `3495dcb8ecea47a96539173515a2b234dbe2c781c3eb1ee7fc09196a2732683d`. Sebelum terbit, build rilis memasang paket 9.9.9 lokal dengan sync menyala. Setelah terbit, unduhan identik dengan file lokal, dan salinan bernomor 1.1.9 memperbarui dirinya dari GitHub ke v1.2.0 dalam sekitar 2 detik.
+- **Ulangi uji terakhir itu setiap rilis:** salin app rilis ke `~/Applications`, turunkan nomor versinya, tanda tangani ulang, isi `PACEUpdatesURLOverride` dengan URL API GitHub, lalu klik Install.
 
 ## Rencana rilis publik (keputusan Pace, 10 Nov 2026, 23:00–23:12)
 - **Publik, tanpa Apple Developer Program**: tidak dinotarisasi; pengguna membuka lewat System Settings › Privacy & Security › Open Anyway. Ditandatangani dengan sertifikat **self-signed** (identitas tetap antar versi supaya izin pengguna bertahan setelah update), bukan sertifikat Apple Development.
@@ -348,7 +350,7 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
   4. Tahap 24 (selesai, dipublikasikan 11 Nov 2026): README, LICENSE (GPL-3.0), kebijakan privasi, pemindaian akhir, repo publik, rilis v1.0.0.
 
 ## Langkah berikutnya
-1. **Mac Pace masih menjalankan v1.0.1** dari `/Applications` (per 14 Des 2026). Update ke v1.1.0 lewat DMG, lalu Open Anyway sekali; izin notifikasi sudah diberikan saat uji.
+1. **Mac Pace masih menjalankan v1.0.1** dari `/Applications` (per 14 Des 2026). Update ke v1.2.0 lewat DMG, lalu Open Anyway sekali; izin notifikasi sudah diberikan saat uji.
 2. **Rilis berikutnya** mengikuti `docs/RELEASING.md` (naikkan versi, catatan di `docs/releases/`, `make release`, tag, `gh release create`). `origin` = `https://github.com/ahmadrio/pace-launcher.git`; push ke `main`, tag, dan rilis hanya dengan persetujuan Pace. v1.0.0 sudah terpasang dari GitHub di Mac Pace (11 Nov 06:37); izin diberikan lewat jendela sambutan.
 3. Minor yang ditunda di ledger tahap 23.
 4. Minor yang ditunda di ledger tahap 20 (dan sisa: gambar clipboard dibaca di main thread sebelum cek 20 MB, konflik dengan app yang memakai event tap tidak terdeteksi, `recordsUse` belum punya unit test; runner perintah sistem hanya diverifikasi dengan membaca kode).

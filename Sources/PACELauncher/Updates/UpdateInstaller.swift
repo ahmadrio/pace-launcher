@@ -40,8 +40,15 @@ final class UpdateInstaller {
                 showMessage("Downloading PACE Launcher \(release.version)…", 600, false)
                 let app = Bundle.main.bundleURL
                 let copy = try await downloadAndCheck(release, replacing: app, current: current)
-                await waitUntilQuittingIsSafe(release)
-                try swap(app, with: copy)
+                // Its folder was made for this copy only (UpdatePackage.stage).
+                defer { try? FileManager.default.removeItem(at: copy.deletingLastPathComponent()) }
+                // The wait can take days, and macOS tidies temporary files:
+                // check again, and start over if something opened meanwhile.
+                while reasonToWait() != nil {
+                    await waitUntilQuittingIsSafe(release)
+                    try await UpdatePackage.check(copy, offered: release, current: current)
+                }
+                _ = try FileManager.default.replaceItemAt(app, withItemAt: copy)
                 try reopen(app, version: release.version)
             } catch {
                 isInstalling = false
@@ -104,12 +111,6 @@ final class UpdateInstaller {
         }
     }
 
-    private func swap(_ app: URL, with copy: URL) throws {
-        // Its folder was made for this copy only (UpdatePackage.stage).
-        defer { try? FileManager.default.removeItem(at: copy.deletingLastPathComponent()) }
-        _ = try FileManager.default.replaceItemAt(app, withItemAt: copy)
-    }
-
     /// Quits the normal way (notes and backups are saved) while a small
     /// helper waits to open the new version.
     private func reopen(_ app: URL, version: AppVersion) throws {
@@ -125,6 +126,18 @@ final class UpdateInstaller {
         } catch {
             throw UpdatePackage.Problem("Version \(version) is installed. Quit and open PACE Launcher to start using it.")
         }
-        NSApp.terminate(nil)
+        // Not from this Task: while quitting waits for the last clipboard
+        // backup, AppKit spins the run loop inside the current main queue job,
+        // and the backup's own main actor work would never get its turn.
+        RunLoop.main.perform {
+            MainActor.assumeIsolated {
+                NSApp.terminate(nil)
+                // Only reached when macOS refused to quit.
+                Log.app.error("macOS did not let PACE quit after an update")
+                helper.terminate()
+                self.isInstalling = false
+                self.showMessage("PACE Launcher \(version) is installed. Quit and open PACE to start using it.", 8, true)
+            }
+        }
     }
 }

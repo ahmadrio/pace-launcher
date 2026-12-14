@@ -11,3 +11,11 @@ UI on test folders with a local server and packages made from the debug build (v
 - Install on the real notification → updated and reopened in about 1 s; the launcher panel did not open.
 - No leftover DMGs, staging folders or mounts.
 Cleanup: test app, server, override and `.testData` keys removed; /Applications/PACE Launcher.app reopened.
+Final review (independent agent, security focus): no way found to install a bundle without PACE's certificate, no downgrade. Five findings, all fixed:
+1. HIGH — with sync and clipboard backup on, PACE froze after the swap: `terminate` ran inside a main actor Task, so the backup's main actor work never got a turn. Reproduced (still frozen after 14 s), fixed by quitting from `RunLoop.main.perform`; retest: backup written, reopened in 1.5 s.
+2. MEDIUM — an update needing a newer macOS would have replaced a working PACE. `UpdateCheck.canRun` (RED → GREEN); retest with LSMinimumSystemVersion 28.0: refused, v1.1.0 intact.
+3. LOW — the copy is checked again after a wait, right before the swap.
+4. LOW — an open dialog or sheet delays the install; if macOS still refuses to quit, the helper ends and PACE says to reopen it. Not checked in the UI.
+5. LOW — diskutil gets two minutes. Not checked in the UI.
+Also checked: a running script delays the install until it ends. Suite 413/413.
+Trap for tests: a killed, frozen PACE leaves its helper, which then opens the app again.

@@ -32,7 +32,7 @@ nonisolated enum UpdatePackage {
         do {
             try files.copyItem(at: mount.appending(path: "PACE Launcher.app"), to: copy)
             // The copy is checked, not the DMG: it is what gets installed.
-            try check(copy, offered: offered, current: current)
+            try await check(copy, offered: offered, current: current)
         } catch {
             try? files.removeItem(at: folder)
             throw error
@@ -40,7 +40,10 @@ nonisolated enum UpdatePackage {
         return copy
     }
 
-    private static func check(_ app: URL, offered: GitHubRelease, current: AppVersion) throws {
+    /// Throws unless `app` is a PACE release that may replace this one. Run
+    /// again right before the swap when the copy had to wait.
+    @concurrent
+    static func check(_ app: URL, offered: GitHubRelease, current: AppVersion) async throws {
         // A symlink could point at some other, validly signed copy.
         let values = try app.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
         guard values.isDirectory == true, values.isSymbolicLink != true else {
@@ -63,6 +66,10 @@ nonisolated enum UpdatePackage {
         guard UpdateCheck.mayInstall(version: info?["CFBundleShortVersionString"] as? String, offered: offered, current: current) else {
             throw Problem("The download is not version \(offered.version).")
         }
+        let minimum = info?["LSMinimumSystemVersion"] as? String
+        guard UpdateCheck.canRun(minimumSystem: minimum, on: ProcessInfo.processInfo.operatingSystemVersion) else {
+            throw Problem("Version \(offered.version) needs \(minimum.map { "macOS \($0)" } ?? "a newer macOS"). Update macOS first.")
+        }
     }
 
     /// What identifies PACE: its bundle id and signing certificate. The same
@@ -78,6 +85,7 @@ nonisolated enum UpdatePackage {
         return requirement
     }
 
+    /// False when the tool fails or takes longer than two minutes.
     private static func run(_ tool: String, _ arguments: [String]) -> Bool {
         let process = Process()
         process.executableURL = URL(filePath: tool)
@@ -85,8 +93,13 @@ nonisolated enum UpdatePackage {
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
+        let ended = DispatchSemaphore(value: 0)
+        process.terminationHandler = { _ in ended.signal() }
         do { try process.run() } catch { return false }
-        process.waitUntilExit()
+        guard ended.wait(timeout: .now() + 120) == .success else {
+            process.terminate()
+            return false
+        }
         return process.terminationStatus == 0
     }
 }

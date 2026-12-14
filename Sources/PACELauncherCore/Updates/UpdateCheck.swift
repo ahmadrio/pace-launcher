@@ -78,6 +78,13 @@ public enum UpdateCheck {
         return version == offered.version && version > current
     }
 
+    /// Whether this Mac can open an update with that LSMinimumSystemVersion.
+    /// Once swapped in, one that can't would leave the user without PACE.
+    public static func canRun(minimumSystem: String?, on system: OperatingSystemVersion) -> Bool {
+        guard let needed = minimumSystem.flatMap(AppVersion.init) else { return false }
+        return (needed.major, needed.minor, needed.patch) <= (system.majorVersion, system.minorVersion, system.patchVersion)
+    }
+
     /// Whether PACE can swap its own bundle: a real .app the user may write
     /// to, not the hidden read-only copy macOS runs some downloads from.
     public static func canReplaceApp(atPath path: String, isWritable: Bool) -> Bool {

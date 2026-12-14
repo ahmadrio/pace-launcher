@@ -151,7 +151,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
 
 ## Cara kerja
 ```
-make test     # 412 test Core (Swift Testing)
+make test     # 413 test Core (Swift Testing)
 make run      # build, tanda tangani, pasang ke ~/Applications, buka
 make logs     # log stream subsystem io.github.ahmadrio.PACELauncher (termasuk debug)
 make reset-tcc   # reset izin Accessibility dan Automation (dialog izin muncul lagi)
@@ -331,6 +331,7 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
 - **Permintaan Pace:** "harusnya otomatis terinstall jika sudah klik download". Ini mengganti keputusan tahap 23 bahwa PACE hanya membuka halaman rilis. Tanpa klik, tetap tidak ada yang diunduh.
 - **`Updates/UpdatePackage`** memasang DMG read-only, menyalin app, lalu memeriksa salinannya: designated requirement PACE yang sedang berjalan (bundle ID + sertifikat) dan versi yang persis sama dengan tag. **`Updates/UpdateInstaller`** mengunduh, menunggu (editor snippet, form quicklink, skrip berjalan), menukar bundel, dan membuka ulang.
 - **Gatekeeper tidak memeriksa unduhan ini** (file yang diunduh PACE sendiri tidak dikarantina), jadi Open Anyway tidak diperlukan dan pemeriksaan di `UpdatePackage` adalah satu-satunya penjaga. Jangan dilonggarkan.
+- **Jangan panggil `NSApp.terminate` dari `Task` main actor:** dengan sync menyala, `applicationShouldTerminate` menunggu backup yang tidak pernah mendapat giliran, dan PACE membeku. Pakai `RunLoop.main.perform`.
 - **Sertifikat kini dua kali lebih penting:** rilis dengan sertifikat lain ditolak oleh updater versi lama.
 - **Uji:** `PACEUpdateDownloadOverride` (URL DMG lokal) bersama `PACEUpdatesURLOverride`. DMG uji: salin app, ubah versinya, tanda tangani ulang, `diskutil image create from`.
 - v1.1.0 dan sebelumnya masih membuka halaman rilis, jadi perlu sekali update manual ke versi yang memuat tahap ini.

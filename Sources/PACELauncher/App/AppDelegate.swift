@@ -243,6 +243,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updates.installer.reasonToWait = { [weak self] in
             if self?.snippetEditor?.isOpen ?? false { return "Close the snippet editor to install it." }
             if self?.settingsWindow?.hasOpenForm ?? false { return "Save or cancel the quicklink to install it." }
+            // Also: macOS refuses to quit while a dialog is open.
+            if NSApp.modalWindow != nil || NSApp.windows.contains(where: { $0.attachedSheet != nil }) {
+                return "Close the open dialog to install it."
+            }
             if ScriptRunner.isBusy { return "It installs when the running script ends." }
             return nil
         }

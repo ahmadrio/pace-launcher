@@ -155,4 +155,17 @@ struct UpdateCheckTests {
         // `swift run`: no bundle to replace.
         #expect(!can("/Users/me/pace/.build/debug"))
     }
+
+    @Test func `an update that needs a newer macOS is recognised`() {
+        let mac = OperatingSystemVersion(majorVersion: 27, minorVersion: 2, patchVersion: 1)
+        #expect(UpdateCheck.canRun(minimumSystem: "27.0", on: mac))
+        #expect(UpdateCheck.canRun(minimumSystem: "27.2.1", on: mac))
+        #expect(UpdateCheck.canRun(minimumSystem: "26", on: mac))
+        #expect(!UpdateCheck.canRun(minimumSystem: "27.2.2", on: mac))
+        #expect(!UpdateCheck.canRun(minimumSystem: "27.4", on: mac))
+        #expect(!UpdateCheck.canRun(minimumSystem: "28.0", on: mac))
+        // PACE always names one; anything else can't be judged.
+        #expect(!UpdateCheck.canRun(minimumSystem: nil, on: mac))
+        #expect(!UpdateCheck.canRun(minimumSystem: "later", on: mac))
+    }
 }

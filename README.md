@@ -27,7 +27,7 @@
 ## Features
 Press **⌥Space** anywhere. The app you were using stays in front, so pasting and window commands act on it.
 
-- **Search and open apps** with fuzzy matching (`vsc` finds Visual Studio Code). Results learn from what you use.
+- **Search and open apps** with fuzzy matching (`vsc` finds Visual Studio Code). Results learn from what you use. `reindex` finds newly installed apps right away.
 - **Calculator**: arithmetic, units (`10 km to mi`, `100 f in c`), currencies (`100 usd to idr`), number shorthands (`1jt + 500rb`, `10k usd`), and dates and time zones (`time in tokyo`, `days until 17 aug`, `5pm in london`). ⏎ copies the result.
 - **Clipboard history** (⇧⌥C or `clip`): text, rich text, files and images. Search, pin, paste as plain text, and choose how long history is kept. Copies marked as concealed by password managers are skipped.
 - **Snippets** with `{date}`, `{time}` and `{clipboard}` placeholders. Paste them from the launcher, or type a keyword like `;addr` in any app to expand it.
@@ -50,7 +50,7 @@ A welcome window explains where PACE lives (the menu bar; there is no Dock icon)
 PACE has no account, no analytics and no tracking. Your data stays on your Mac unless you turn on iCloud sync. It connects to the internet for two things only: exchange rates when a currency conversion is on screen, and a daily update check you can turn off. Details are in [PRIVACY.md](PRIVACY.md).
 
 ## Updates
-PACE checks GitHub once a day and tells you when a new version is out. It never installs anything by itself: download the new DMG, replace the app, and approve it once with **Open Anyway**. Your data and permissions are kept.
+PACE checks GitHub once a day and sends a macOS notification when a new version is out. It never installs anything by itself: download the new DMG, replace the app, and approve it once with **Open Anyway**. Your data and permissions are kept.
 
 ## Building from source
 You need the Command Line Tools with Swift 6.4 or later (`xcode-select --install`). Xcode is not required.

@@ -14,6 +14,12 @@ final class UpdateNotifier: NSObject {
     /// The notification or its Download button was clicked.
     @ObservationIgnored var onOpen: () -> Void = {}
 
+    /// When a notification was last clicked.
+    @ObservationIgnored private var lastClick = Date.distantPast
+    /// macOS also reopens PACE for a click, a moment after reporting it; that
+    /// reopen must not bring up the launcher on top of the download page.
+    var wasJustClicked: Bool { abs(lastClick.timeIntervalSinceNow) < 1 }
+
     /// One identifier, so a newer version replaces the older announcement.
     private static let requestID = "update"
     private static let categoryID = "update"
@@ -121,6 +127,9 @@ extension UpdateNotifier: nonisolated UNUserNotificationCenterDelegate {
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
         guard response.actionIdentifier != UNNotificationDismissActionIdentifier else { return }
-        await MainActor.run { onOpen() }
+        await MainActor.run {
+            lastClick = .now
+            onOpen()
+        }
     }
 }

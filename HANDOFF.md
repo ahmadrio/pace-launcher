@@ -2,7 +2,7 @@
 
 Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di paket Pro. Awalnya dibuat untuk dipakai sendiri; kini disiapkan untuk rilis publik (open source, GitHub Releases).
 
-## Status (11 Nov 2026)
+## Status (14 Des 2026)
 - **Tahap 1 dan 2** selesai dan sudah di-merge ke `main`.
 - **Tahap 3** selesai dan sudah di-merge ke `main` (10 Nov 2026).
   - Desain: `docs/superpowers/specs/2026-11-10-tahap-3-design.md`
@@ -96,11 +96,15 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
   - Desain: `docs/superpowers/specs/2026-11-12-tahap-25-design.md`
   - Rencana: `docs/superpowers/plans/2026-11-12-tahap-25.md`
   - Ledger: `docs/superpowers/plans/2026-11-12-tahap-25-ledger.md`
+- **Tahap 26** (perintah "Reindex Applications", notifikasi macOS untuk versi baru) selesai di branch `tahap-26` (14 Des 2026). Merge, push, dan rilis menunggu keputusan Pace.
+  - Desain: `docs/superpowers/specs/2026-12-14-tahap-26-design.md`
+  - Rencana: `docs/superpowers/plans/2026-12-14-tahap-26.md`
+  - Ledger: `docs/superpowers/plans/2026-12-14-tahap-26-ledger.md`
 
 | Fitur | Cara pakai |
 |---|---|
 | Launcher | ⌥Space membuka panel. App yang sedang aktif tetap di depan. ⌘C, ⌘V, ⌘A, dan ⌘Z berfungsi di kolom pencarian. |
-| Cari & buka aplikasi | Pencarian fuzzy (`vsc` → Visual Studio Code). Urutan hasil belajar dari pemakaian. |
+| Cari & buka aplikasi | Pencarian fuzzy (`vsc` → Visual Studio Code). Urutan hasil belajar dari pemakaian. Daftar app dipindai ulang saat launcher dibuka (kalau umurnya lebih dari 60 detik); **"Reindex Applications"** (`reindex`, `rescan`, `indeks ulang`) memindai saat itu juga, menyegarkan ikon, dan menyebut hasilnya di footer. |
 | Kalkulator | Ketik `(2+3)*4/3`, lalu ⏎ untuk menyalin. Titik dan koma sama-sama diterima sebagai desimal. Hasil ditampilkan dengan pemisah ribuan locale (`1.500.001`), tetapi disalin tanpa pemisah. **Konversi unit**: `10 km to mi`, `100 f in c`, `1 GiB to MB`, `3 meters ke feet` (panjang, massa, suhu, volume, luas, kecepatan, waktu, data). **Kurs**: `100 usd to idr`, `€50 in usd`, `$25` (ke mata uang locale), kurs dari ExchangeRate-API; hasil di bawah 1 memakai 3 digit signifikan (`1 idr to usd` = 0,0000553 USD). **Singkatan angka**: `1jt + 500rb`, `10k usd to idr`, `Rp 50rb`, `1 juta rupiah to usd` (k/rb/ribu, jt/juta, miliar, triliun, thousand/million/billion/trillion). `Mb`/`Gb` = bit, `mb`/`MB` = byte. ⏎ menyalin angka tanpa pemisah ribuan. **Tanggal & jam**: `now + 3 days`, `today + 2 weeks`, `besok + 1 bulan`, `days until 17 aug` / `hari menuju 17 agustus` (⏎ menyalin angkanya), `time in tokyo` / `jam di tokyo`, `5pm in london`, `23.00 wib in tokyo` (menandai hari yang berbeda), **selisih** `17 aug - 1 jan` / `days between … and …` (hari absolut; tanpa tahun = tahun ini). Zona: WIB/WITA/WIT, UTC/GMT, nama kota, dan daftar tetap singkatan (EST, PST, JST, AEST, IST, …) yang berarti jam kota acuannya saat itu, berlabel offset: "New York (UTC−4)". |
 | Clipboard history | Ketik "clip" atau ⇧⌥C, lalu ⏎ untuk paste. Isi password manager tidak disimpan. **Gambar** ikut tercatat (PNG di `Clipboard Images/`, maks. 20 MB / 50 megapiksel). Preview clip terpilih di kanan. ⌘P pin/unpin, ⌃X hapus (dua kali), **⌘⇧↩ paste sebagai teks polos** (tanpa format; tidak menambah clip baru). Settings › General › Clipboard History: **Keep history** (Forever … 1 day; clip yang di-pin tidak pernah dihapus; mempersingkat meminta konfirmasi dengan jumlah clip) dan **Clear History…** (dua kali tekan). |
 | Window snapping | "Left Half", "Maximize", "Restore", dan lainnya. Shortcut ⌃⌥ mengikuti Rectangle. |
@@ -119,7 +123,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
 | **Sync iCloud** | Settings › Sync › "Store data in iCloud Drive" (**default mati**). Saat menyala: Snippets, Notes, Scripts, dan `settings.json` pindah ke iCloud Drive › PACE Launcher, dan clipboard di-backup tiap 6 jam (5 backup terbaru disimpan) dan saat app ditutup. Restore memakai dua kali tekan. |
 | Menu bar | Status izin dan shortcut, Welcome & Permissions…, Launch at Login, Check for Updates…, Hide Menu Bar Icon, Settings…, Quit. |
 | **Sambutan & izin** | Jendela "Welcome to PACE Launcher" muncul **sekali per Mac** saat pertama dibuka: PACE ada di menu bar (tanpa ikon Dock), shortcut launcher aktual (catatan oranye + "Change Shortcut…" kalau dipakai app lain), dan empat izin (Accessibility, Input Monitoring, Paste from Other Apps, Automation) dengan kegunaan, status yang dibaca ulang tiap detik, dan tombol "Open Settings…". Juga toggle cek update dan Launch at login. Dibuka lagi lewat menu bar atau perintah "Welcome & Permissions" (`izin`, `permissions`, `welcome`, `setup`, `onboarding`). Selama jendela ini terbuka, menutup launcher tidak menyembunyikan PACE (jendelanya tetap di depan). |
-| **Cek update** | Sekali sehari (Settings › General › Updates, **default menyala**) PACE bertanya ke GitHub Releases `ahmadrio/pace-launcher`. Versi baru: HUD sekali per versi, item menu "Download PACE Launcher <v>…" (tetap ada setelah relaunch), baris di Settings, dan perintah launcher. "Check for Updates…" / "Check Now" / perintah "Check for Updates" menjawab dengan dialog (Download / Later; up to date; belum ada rilis; gagal + alasan). PACE hanya membuka halaman rilis; tidak pernah mengunduh atau memasang. |
+| **Cek update** | Sekali sehari (Settings › General › Updates, **default menyala**) PACE bertanya ke GitHub Releases `ahmadrio/pace-launcher`. Versi baru: notifikasi macOS sekali per versi (klik atau "Download" membuka halaman rilis); HUD kalau izin notifikasi belum ada. Izin diminta saat versi baru pertama kali ditemukan atau lewat "Allow Notifications…" di Settings. Juga item menu "Download PACE Launcher <v>…" (tetap ada setelah relaunch), baris di Settings, dan perintah launcher. "Check for Updates…" / "Check Now" / perintah "Check for Updates" menjawab dengan dialog (Download / Later; up to date; belum ada rilis; gagal + alasan). PACE hanya membuka halaman rilis; tidak pernah mengunduh atau memasang. |
 
 ## Keputusan
 - Nama: **PACE Launcher** (dulu DOT Launcher). Bundle ID: `io.github.ahmadrio.PACELauncher`. Target: **khusus macOS 27**.
@@ -144,7 +148,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
 
 ## Cara kerja
 ```
-make test     # 399 test Core (Swift Testing)
+make test     # 409 test Core (Swift Testing)
 make run      # build, tanda tangani, pasang ke ~/Applications, buka
 make logs     # log stream subsystem io.github.ahmadrio.PACELauncher (termasuk debug)
 make reset-tcc   # reset izin Accessibility dan Automation (dialog izin muncul lagi)
@@ -308,6 +312,16 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
 - **Review:** reviewer independen tidak menemukan cacat; dua catatan kecil diperbaiki (generator gagal kalau font Apple Color Emoji tidak ditemukan, `struct Sequence` diganti `SequenceEntry`).
 - **Rilis v1.0.1 (12 Nov 2026):** DMG dari `7c54009` (tag `v1.0.1`, annotated), SHA-256 `51f53d936cdf78a2d45fc114a80d515cf4cc9d4866e205454fac8c4f4ad0dece`. Dicek setelah terbit: `releases/latest` mengembalikan `v1.0.1` (bukan draft/pre-release), DMG yang diunduh dari GitHub lolos `shasum -c` dan identik dengan file lokal. Push ini juga membawa commit social preview (`c7dcc01`) yang sebelumnya belum di-push.
 
+## Tahap 26: reindex dan notifikasi pembaruan (14 Des 2026)
+- **`Updates/UpdateNotifier`** membungkus `UNUserNotificationCenter`; pilihan notifikasi atau HUD ada di Core (`UpdateCheck.announcement`).
+- **Jebakan notifikasi:**
+  - App harus dikenal LaunchServices sebagai app terpasang. Dari `/private/tmp`, permintaan izin gagal dengan `UNErrorDomain 1`, apa pun tanda tangannya.
+  - Status izin sudah `.denied` selama dialog macOS belum dijawab.
+  - Klik notifikasi juga mengirim event "reopen" ke app. PACE mengabaikan reopen dalam 1 detik setelah klik; tanpa itu panel launcher berkedip muncul.
+  - Dengan dua salinan terpasang (uji dan `/Applications`), klik ikut membuka salinan yang lain.
+- **Uji UI tanpa mengetik ke app lain:** isi field lewat Accessibility (`set value`), lalu kirim ↩ dengan `CGEvent.postToPid` ke proses uji.
+- v1.0.1 masih memakai HUD. Notifikasi baru terlihat mulai dari versi sesudah rilis yang memuat tahap ini.
+
 ## Rencana rilis publik (keputusan Pace, 10 Nov 2026, 23:00–23:12)
 - **Publik, tanpa Apple Developer Program**: tidak dinotarisasi; pengguna membuka lewat System Settings › Privacy & Security › Open Anyway. Ditandatangani dengan sertifikat **self-signed** (identitas tetap antar versi supaya izin pengguna bertahan setelah update), bukan sertifikat Apple Development.
 - **Open source di GitHub** (akun `ahmadrio`), rilis lewat **GitHub Releases**. Lisensi **GPL-3.0**.
@@ -320,7 +334,7 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
   4. Tahap 24 (selesai, dipublikasikan 11 Nov 2026): README, LICENSE (GPL-3.0), kebijakan privasi, pemindaian akhir, repo publik, rilis v1.0.0.
 
 ## Langkah berikutnya
-1. **Mac Pace masih menjalankan v1.0.0** dari `/Applications` (per 12 Nov 2026). Update ke v1.0.1 lewat notifikasi update atau DMG, lalu Open Anyway sekali.
+1. **Tahap 26 menunggu keputusan Pace:** merge `tahap-26` ke `main`, push, dan rilis v1.1.0. Mac Pace menjalankan v1.0.1 dari `/Applications` (14 Des 2026); izin notifikasinya sudah diberikan saat uji.
 2. **Rilis berikutnya** mengikuti `docs/RELEASING.md` (naikkan versi, catatan di `docs/releases/`, `make release`, tag, `gh release create`). `origin` = `https://github.com/ahmadrio/pace-launcher.git`; push ke `main`, tag, dan rilis hanya dengan persetujuan Pace. v1.0.0 sudah terpasang dari GitHub di Mac Pace (11 Nov 06:37); izin diberikan lewat jendela sambutan.
 3. Minor yang ditunda di ledger tahap 23.
 4. Minor yang ditunda di ledger tahap 20 (dan sisa: gambar clipboard dibaca di main thread sebelum cek 20 MB, konflik dengan app yang memakai event tap tidak terdeteksi, `recordsUse` belum punya unit test; runner perintah sistem hanya diverifikasi dengan membaca kode).

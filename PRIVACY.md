@@ -35,6 +35,8 @@ PACE connects to the internet for two things only:
 
 Both requests carry no cookies, no information about you, no app version and no system language; they say `PACELauncher` as the client. As with any web request, the server sees your IP address. PACE never downloads or installs updates by itself.
 
+The notification about a new version is created on your Mac from that answer. PACE uses no push notification service.
+
 Opening a quicklink or a release page hands the address to your browser.
 
 ## On-device features

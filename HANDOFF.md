@@ -350,7 +350,7 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
   4. Tahap 24 (selesai, dipublikasikan 11 Nov 2026): README, LICENSE (GPL-3.0), kebijakan privasi, pemindaian akhir, repo publik, rilis v1.0.0.
 
 ## Langkah berikutnya
-1. **Mac Pace masih menjalankan v1.0.1** dari `/Applications` (per 14 Des 2026). Update ke v1.2.0 lewat DMG, lalu Open Anyway sekali; izin notifikasi sudah diberikan saat uji.
+1. **Mac Pace menjalankan v1.2.0** dari `/Applications` (dipasang 14 Des 2026 dari DMG rilis GitHub). Versi berikutnya dipasang lewat tombol **Install**; itu sekaligus uji pertama updater di Mac ini dengan app dan data asli.
 2. **Rilis berikutnya** mengikuti `docs/RELEASING.md` (naikkan versi, catatan di `docs/releases/`, `make release`, tag, `gh release create`). `origin` = `https://github.com/ahmadrio/pace-launcher.git`; push ke `main`, tag, dan rilis hanya dengan persetujuan Pace. v1.0.0 sudah terpasang dari GitHub di Mac Pace (11 Nov 06:37); izin diberikan lewat jendela sambutan.
 3. Minor yang ditunda di ledger tahap 23.
 4. Minor yang ditunda di ledger tahap 20 (dan sisa: gambar clipboard dibaca di main thread sebelum cek 20 MB, konflik dengan app yang memakai event tap tidak terdeteksi, `recordsUse` belum punya unit test; runner perintah sistem hanya diverifikasi dengan membaca kode).

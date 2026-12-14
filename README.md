@@ -47,10 +47,10 @@ A welcome window explains where PACE lives (the menu bar; there is no Dock icon)
 </p>
 
 ## Privacy
-PACE has no account, no analytics and no tracking. Your data stays on your Mac unless you turn on iCloud sync. It connects to the internet for two things only: exchange rates when a currency conversion is on screen, and a daily update check you can turn off. Details are in [PRIVACY.md](PRIVACY.md).
+PACE has no account, no analytics and no tracking. Your data stays on your Mac unless you turn on iCloud sync. It connects to the internet for two things only: exchange rates when a currency conversion is on screen, and updates (a daily check you can turn off, and the download when you choose Install). Details are in [PRIVACY.md](PRIVACY.md).
 
 ## Updates
-PACE checks GitHub once a day and sends a macOS notification when a new version is out. It never installs anything by itself: download the new DMG, replace the app, and approve it once with **Open Anyway**. Your data and permissions are kept.
+PACE checks GitHub once a day and sends a macOS notification when a new version is out. Click **Install** and PACE downloads it, checks that it is signed with the same certificate, replaces itself and reopens. Nothing is installed until you click. Your data and permissions are kept.
 
 ## Building from source
 You need the Command Line Tools with Swift 6.4 or later (`xcode-select --install`). Xcode is not required.

@@ -52,16 +52,20 @@ PACE Launcher asks for these when a feature first needs them, and the Welcome wi
 Every release is signed with the same certificate, so these permissions stay in place when you update.
 
 ## Updates
-Once a day, PACE Launcher asks GitHub for the latest release of this repository. The request carries no information about you or your data, and PACE never downloads or installs anything by itself.
-- When a newer version exists, PACE tells you once with a macOS notification; click it to open the release page. macOS asks for your permission the first time, or when you choose **Allow Notifications…** in **Settings › General**. Without that permission PACE shows a short message instead.
-- The menu bar also gets **Download PACE Launcher <version>…**, which opens the release page in your browser.
-- **Check for Updates…** in the menu bar asks right away and tells you the result. "Check for Updates" in the launcher does the same; once a newer version is known, it is called "Download PACE Launcher <version>" and opens the release page.
+Once a day, PACE Launcher asks GitHub for the latest release of this repository. The request carries no information about you or your data, and nothing is downloaded or installed until you choose **Install**.
+- When a newer version exists, PACE tells you once with a macOS notification; click it to install the new version. macOS asks for your permission the first time, or when you choose **Allow Notifications…** in **Settings › General**. Without that permission PACE shows a short message instead.
+- The menu bar also gets **Install PACE Launcher <version>**.
+- **Install** downloads the new version, checks that it is signed with the same certificate as the copy you are using, replaces PACE and reopens it. You don't need **Open Anyway** again, because PACE has already checked the download. If something is wrong, the copy you have stays in place and PACE tells you why.
+- PACE waits with reopening while a snippet or quicklink is being edited or a script is running.
+- PACE can't replace itself when it runs from the DMG or from a folder you can't write to. The button then says **Download** and opens the release page.
+- Versions 1.1.0 and older only open the release page. Update those by hand once: quit PACE, drag the new copy to Applications, and choose **Open Anyway**.
+- **Check for Updates…** in the menu bar asks right away and tells you the result. "Check for Updates" in the launcher does the same; once a newer version is known, it is called "Install PACE Launcher <version>".
 - To stop the daily check, turn off **Check for updates automatically** in **Settings › General** or in the Welcome window. Check for Updates still works when you ask.
 
 ## Network access
 PACE Launcher connects to the internet only for:
 - **Exchange rates** (`open.er-api.com`), when a currency conversion is on screen and the saved rates are more than 12 hours old.
-- **The update check** (`api.github.com`), as described above.
+- **Updates** (`api.github.com` for the check; `github.com` for the download when you choose Install), as described above.
 
 Opening a quicklink or a release page hands the address to your browser.
 

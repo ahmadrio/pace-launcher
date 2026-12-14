@@ -55,6 +55,7 @@ security import PACE-Launcher-Signing.p12 -k ~/Library/Keychains/login.keychain-
    - PACE reads `releases/latest` of `ahmadrio/pace-launcher` (`UpdateCheck.repository` in `Sources/PACELauncherCore/Updates/UpdateCheck.swift`). If the repository is renamed, change that constant first.
    - The tag must be `v` plus the same `x.y.z` as `CFBundleShortVersionString`. A tag PACE can't read as a version is ignored.
    - Publish the release normally. Drafts and pre-releases are never offered to users.
+   - **Install** in the app downloads `releases/download/v<version>/PACE-Launcher-<version>.dmg` (`UpdateCheck.downloadURL`), so never rename the DMG, and keep `PACE Launcher.app` at its top level. PACE only accepts an app with its own bundle id, signed with the same certificate, and with exactly the version in the tag. A release signed with a new identity can therefore not be installed from older versions; users would have to update by hand once.
    - Attach both files from `build/release/`. The notes link `docs/INSTALL.md`, mention Open Anyway, and get the SHA-256 filled in:
    ```sh
    git tag v<version>

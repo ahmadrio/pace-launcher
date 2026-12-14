@@ -31,9 +31,11 @@ The clipboard, usage and chat databases themselves never go to iCloud. Files in 
 PACE connects to the internet for two things only:
 
 1. **Exchange rates:** `GET https://open.er-api.com/v6/latest/USD`, only when a currency conversion is on screen and the saved rates are missing or older than 12 hours, or when you choose Retry. The request names no currency or amount.
-2. **Update check:** `GET https://api.github.com/repos/ahmadrio/pace-launcher/releases/latest`, about once a day (a day after GitHub last answered; a check that fails is tried again an hour later), and never while **Check for updates automatically** is off. **Check for Updates** asks right away when you choose it.
+2. **Updates:** `GET https://api.github.com/repos/ahmadrio/pace-launcher/releases/latest`, about once a day (a day after GitHub last answered; a check that fails is tried again an hour later), and never while **Check for updates automatically** is off. **Check for Updates** asks right away when you choose it.
 
-Both requests carry no cookies, no information about you, no app version and no system language; they say `PACELauncher` as the client. As with any web request, the server sees your IP address. PACE never downloads or installs updates by itself.
+   When you choose **Install**, PACE downloads that release's DMG from this repository on `github.com` (GitHub serves the file from its own download servers). Nothing is downloaded or installed until you do.
+
+These requests carry no cookies, no information about you, no app version and no system language; they say `PACELauncher` as the client. As with any web request, the server sees your IP address.
 
 The notification about a new version is created on your Mac from that answer. PACE uses no push notification service.
 

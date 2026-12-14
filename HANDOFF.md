@@ -100,6 +100,9 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
   - Desain: `docs/superpowers/specs/2026-12-14-tahap-26-design.md`
   - Rencana: `docs/superpowers/plans/2026-12-14-tahap-26.md`
   - Ledger: `docs/superpowers/plans/2026-12-14-tahap-26-ledger.md`
+- **Tahap 27** (klik Install mengunduh, memasang, dan membuka ulang PACE) selesai di branch `tahap-27` (14 Des 2026). Merge, push, dan rilis menunggu keputusan Pace.
+  - Desain: `docs/superpowers/specs/2026-12-14-tahap-27-design.md`
+  - Ledger: `docs/superpowers/plans/2026-12-14-tahap-27-ledger.md`
 
 | Fitur | Cara pakai |
 |---|---|
@@ -123,7 +126,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
 | **Sync iCloud** | Settings › Sync › "Store data in iCloud Drive" (**default mati**). Saat menyala: Snippets, Notes, Scripts, dan `settings.json` pindah ke iCloud Drive › PACE Launcher, dan clipboard di-backup tiap 6 jam (5 backup terbaru disimpan) dan saat app ditutup. Restore memakai dua kali tekan. |
 | Menu bar | Status izin dan shortcut, Welcome & Permissions…, Launch at Login, Check for Updates…, Hide Menu Bar Icon, Settings…, Quit. |
 | **Sambutan & izin** | Jendela "Welcome to PACE Launcher" muncul **sekali per Mac** saat pertama dibuka: PACE ada di menu bar (tanpa ikon Dock), shortcut launcher aktual (catatan oranye + "Change Shortcut…" kalau dipakai app lain), dan empat izin (Accessibility, Input Monitoring, Paste from Other Apps, Automation) dengan kegunaan, status yang dibaca ulang tiap detik, dan tombol "Open Settings…". Juga toggle cek update dan Launch at login. Dibuka lagi lewat menu bar atau perintah "Welcome & Permissions" (`izin`, `permissions`, `welcome`, `setup`, `onboarding`). Selama jendela ini terbuka, menutup launcher tidak menyembunyikan PACE (jendelanya tetap di depan). |
-| **Cek update** | Sekali sehari (Settings › General › Updates, **default menyala**) PACE bertanya ke GitHub Releases `ahmadrio/pace-launcher`. Versi baru: notifikasi macOS sekali per versi (klik atau "Download" membuka halaman rilis); HUD kalau izin notifikasi belum ada. Izin diminta saat versi baru pertama kali ditemukan atau lewat "Allow Notifications…" di Settings. Juga item menu "Download PACE Launcher <v>…" (tetap ada setelah relaunch), baris di Settings, dan perintah launcher. "Check for Updates…" / "Check Now" / perintah "Check for Updates" menjawab dengan dialog (Download / Later; up to date; belum ada rilis; gagal + alasan). PACE hanya membuka halaman rilis; tidak pernah mengunduh atau memasang. |
+| **Cek update** | Sekali sehari (Settings › General › Updates, **default menyala**) PACE bertanya ke GitHub Releases `ahmadrio/pace-launcher`. Versi baru: notifikasi macOS sekali per versi (klik atau "Install" memasangnya); HUD kalau izin notifikasi belum ada. Izin diminta saat versi baru pertama kali ditemukan atau lewat "Allow Notifications…" di Settings. Juga item menu "Install PACE Launcher <v>" (tetap ada setelah relaunch), baris di Settings, dan perintah launcher. "Check for Updates…" / "Check Now" / perintah "Check for Updates" menjawab dengan dialog (Install / Later; up to date; belum ada rilis; gagal + alasan). **Install** mengunduh DMG, memeriksa tanda tangan dan versinya, mengganti app, lalu membuka ulang PACE (tahap 27). Kalau PACE tidak bisa mengganti dirinya, tombolnya "Download" dan membuka halaman rilis. |
 
 ## Keputusan
 - Nama: **PACE Launcher** (dulu DOT Launcher). Bundle ID: `io.github.ahmadrio.PACELauncher`. Target: **khusus macOS 27**.
@@ -148,7 +151,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
 
 ## Cara kerja
 ```
-make test     # 409 test Core (Swift Testing)
+make test     # 412 test Core (Swift Testing)
 make run      # build, tanda tangani, pasang ke ~/Applications, buka
 make logs     # log stream subsystem io.github.ahmadrio.PACELauncher (termasuk debug)
 make reset-tcc   # reset izin Accessibility dan Automation (dialog izin muncul lagi)
@@ -323,6 +326,14 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
 - v1.0.1 masih memakai HUD, jadi notifikasi baru terlihat mulai dari versi sesudah v1.1.0.
 - **Uji build rilis di samping PACE asli:** salin app dari DMG ke `~/Applications` dengan nama lain, lalu `open -n … --args -PACEDataRootOverride <folder> -PACEiCloudRootOverride <folder> -welcomeShown.testData YES`. Argumen hanya berlaku untuk proses itu, jadi app asli tidak perlu dimatikan dan tidak ada kunci uji yang tersisa.
 - **Rilis v1.1.0 (14 Des 2026):** DMG dari `e54cd37` (tag `v1.1.0`, annotated), SHA-256 `0e166fbcd1e041a13e39712e8821be6454192daf24778fc88f0a2d464b821c6f`. `gitleaks` pada commit baru: tidak ada kebocoran. Dicek setelah terbit: `releases/latest` mengembalikan `v1.1.0`, DMG yang diunduh dari GitHub lolos `shasum -c` dan identik dengan file lokal.
+
+## Tahap 27: update terpasang otomatis setelah klik (14 Des 2026)
+- **Permintaan Pace:** "harusnya otomatis terinstall jika sudah klik download". Ini mengganti keputusan tahap 23 bahwa PACE hanya membuka halaman rilis. Tanpa klik, tetap tidak ada yang diunduh.
+- **`Updates/UpdatePackage`** memasang DMG read-only, menyalin app, lalu memeriksa salinannya: designated requirement PACE yang sedang berjalan (bundle ID + sertifikat) dan versi yang persis sama dengan tag. **`Updates/UpdateInstaller`** mengunduh, menunggu (editor snippet, form quicklink, skrip berjalan), menukar bundel, dan membuka ulang.
+- **Gatekeeper tidak memeriksa unduhan ini** (file yang diunduh PACE sendiri tidak dikarantina), jadi Open Anyway tidak diperlukan dan pemeriksaan di `UpdatePackage` adalah satu-satunya penjaga. Jangan dilonggarkan.
+- **Sertifikat kini dua kali lebih penting:** rilis dengan sertifikat lain ditolak oleh updater versi lama.
+- **Uji:** `PACEUpdateDownloadOverride` (URL DMG lokal) bersama `PACEUpdatesURLOverride`. DMG uji: salin app, ubah versinya, tanda tangani ulang, `diskutil image create from`.
+- v1.1.0 dan sebelumnya masih membuka halaman rilis, jadi perlu sekali update manual ke versi yang memuat tahap ini.
 
 ## Rencana rilis publik (keputusan Pace, 10 Nov 2026, 23:00–23:12)
 - **Publik, tanpa Apple Developer Program**: tidak dinotarisasi; pengguna membuka lewat System Settings › Privacy & Security › Open Anyway. Ditandatangani dengan sertifikat **self-signed** (identitas tetap antar versi supaya izin pengguna bertahan setelah update), bukan sertifikat Apple Development.

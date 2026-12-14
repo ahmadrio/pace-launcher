@@ -81,8 +81,11 @@ final class UpdateNotifier: NSObject {
     @discardableResult
     func refreshPermission() async -> UpdateCheck.NotificationPermission {
         // macOS already answers "denied" while its prompt is on screen.
-        let fresh: UpdateCheck.NotificationPermission = switch await center.notificationSettings().authorizationStatus {
-        case .authorized, .provisional: .allowed
+        let settings = await center.notificationSettings()
+        // Allowed, but with nowhere to show up, is the same as not allowed.
+        let isVisible = settings.alertSetting == .enabled || settings.notificationCenterSetting == .enabled
+        let fresh: UpdateCheck.NotificationPermission = switch settings.authorizationStatus {
+        case .authorized, .provisional: isVisible ? .allowed : .denied
         case .notDetermined: .notAsked
         default: .denied
         }

@@ -199,6 +199,13 @@ final class LauncherModel {
         }
     }
 
+    /// For results that change by themselves: the selected row stays selected,
+    /// so the next ↩ does not run another one.
+    func refreshKeepingSelection() {
+        keepSelectionID = selected?.id
+        refresh()
+    }
+
     func refresh() {
         if mode == .root {
             let started = ContinuousClock.now

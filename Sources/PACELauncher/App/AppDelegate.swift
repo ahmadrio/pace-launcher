@@ -559,7 +559,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.chat = chat
         indexer.onUpdate = {
             search.rebuild()
-            if panelController.isVisible { model.refresh() }
+            if panelController.isVisible { model.refreshKeepingSelection() }
         }
         let rates = RatesService()
         search.rates = rates

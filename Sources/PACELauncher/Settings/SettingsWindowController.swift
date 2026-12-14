@@ -15,6 +15,8 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let updates: UpdateChecker
     private let notifier: UpdateNotifier
     private var window: NSWindow?
+    /// A quicklink form is open and not saved yet.
+    var hasOpenForm: Bool { isVisible && quicklinks.draft != nil }
 
     init(settings: SettingsStore, scripts: ScriptLibrary, autoExpand: AutoExpandController, sync: SyncController, shortcuts: ShortcutRecorder, clipboard: ClipboardMaintenance, updates: UpdateChecker, notifier: UpdateNotifier) {
         self.settings = settings

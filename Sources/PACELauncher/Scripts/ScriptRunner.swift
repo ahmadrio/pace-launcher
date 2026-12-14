@@ -67,6 +67,7 @@ enum ScriptRunner {
     /// Runs stay alive until they finish, even when no view holds them
     /// (compact and silent scripts have no output view).
     private static var active: [ObjectIdentifier: ScriptRun] = [:]
+    static var isBusy: Bool { !active.isEmpty }
 
     static func run(_ script: ScriptCommand, arguments: [String] = []) -> ScriptRun {
         let run = ScriptRun(script: script)

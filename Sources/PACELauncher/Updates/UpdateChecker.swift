@@ -3,12 +3,12 @@ import Observation
 import PACELauncherCore
 
 /// Asks GitHub Releases whether a newer PACE exists: automatically about
-/// once a day (when allowed), or on request. It only tells the user and
-/// opens the release page; it never downloads or installs anything.
+/// once a day (when allowed), or on request. Installing is up to the user
+/// and done by `installer`.
 @Observable
 final class UpdateChecker {
     /// Shown next to the setting (Settings and the welcome window).
-    static let explanation = "Once a day PACE asks GitHub for the latest release. Nothing about you or your data is sent, and nothing is installed by itself."
+    static let explanation = "Once a day PACE asks GitHub for the latest release. Nothing about you or your data is sent, and nothing is installed until you choose Install."
 
     /// A newer release found by the last successful check.
     private(set) var available: GitHubRelease?
@@ -25,6 +25,8 @@ final class UpdateChecker {
     @ObservationIgnored var onAnnounce: (GitHubRelease) -> Void = { _ in }
     /// GitHub answered that nothing newer than this build exists.
     @ObservationIgnored var onNoUpdate: () -> Void = {}
+
+    let installer = UpdateInstaller()
 
     @ObservationIgnored private let settings: SettingsStore
     @ObservationIgnored private let defaults: UserDefaults
@@ -98,9 +100,17 @@ final class UpdateChecker {
         check()
     }
 
-    func openDownloadPage() {
-        guard let available else { return }
-        NSWorkspace.shared.open(UpdateCheck.releasePage(for: available))
+    /// Installs the release found, or opens its page when this copy of PACE
+    /// can't replace itself. True when the browser was opened.
+    @discardableResult
+    func installAvailable() -> Bool {
+        guard let available, let current else { return false }
+        guard installer.canInstall else {
+            NSWorkspace.shared.open(UpdateCheck.releasePage(for: available))
+            return true
+        }
+        installer.install(available, current: current)
+        return false
     }
 
     private static func key(_ base: String) -> String {
@@ -159,7 +169,7 @@ final class UpdateChecker {
             Log.app.notice("update check failed: \(reason, privacy: .public)")
         }
         if manual {
-            UpdateAlert.show(outcome, current: current) { [weak self] _ in self?.openDownloadPage() }
+            UpdateAlert.show(outcome, current: current, canInstall: installer.canInstall) { [weak self] in self?.installAvailable() ?? false }
         }
     }
 

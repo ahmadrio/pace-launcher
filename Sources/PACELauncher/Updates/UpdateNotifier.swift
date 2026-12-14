@@ -11,19 +11,21 @@ final class UpdateNotifier: NSObject {
     /// Nil until macOS has been asked once.
     private(set) var permission: UpdateCheck.NotificationPermission?
 
-    /// The notification or its Download button was clicked.
+    /// The notification or its button was clicked.
     @ObservationIgnored var onOpen: () -> Void = {}
 
     /// When a notification was last clicked.
     @ObservationIgnored private var lastClick = Date.distantPast
     /// macOS also reopens PACE for a click, a moment after reporting it; that
-    /// reopen must not bring up the launcher on top of the download page.
+    /// reopen must not bring up the launcher.
     var wasJustClicked: Bool { abs(lastClick.timeIntervalSinceNow) < 1 }
 
     /// One identifier, so a newer version replaces the older announcement.
     private static let requestID = "update"
     private static let categoryID = "update"
-    private static let downloadActionID = "download"
+    private static let installActionID = "install"
+    /// Whether a click installs the update or opens its page.
+    @ObservationIgnored private var canInstall = false
 
     @ObservationIgnored private let center = UNUserNotificationCenter.current()
     /// The release being announced; nil once it is no longer news. The
@@ -32,11 +34,12 @@ final class UpdateNotifier: NSObject {
 
     /// Call before the app finishes launching: a click on a notification can
     /// be what starts PACE, and macOS reports it only to an existing delegate.
-    func start() {
+    func start(canInstall: Bool) {
+        self.canInstall = canInstall
         center.delegate = self
-        let download = UNNotificationAction(identifier: Self.downloadActionID, title: "Download", options: .foreground)
+        let install = UNNotificationAction(identifier: Self.installActionID, title: canInstall ? "Install" : "Download", options: .foreground)
         center.setNotificationCategories([
-            UNNotificationCategory(identifier: Self.categoryID, actions: [download], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.categoryID, actions: [install], intentIdentifiers: []),
         ])
         Task { await refreshPermission() }
     }
@@ -104,7 +107,7 @@ final class UpdateNotifier: NSObject {
     private func post(_ release: GitHubRelease, current: AppVersion?) async -> Bool {
         let content = UNMutableNotificationContent()
         content.title = "PACE Launcher \(release.version) is available"
-        content.body = (current.map { "You have \($0). " } ?? "") + "Click to open the download page."
+        content.body = (current.map { "You have \($0). " } ?? "") + (canInstall ? "Click to install it." : "Click to open the download page.")
         content.categoryIdentifier = Self.categoryID
         do {
             try await center.add(UNNotificationRequest(identifier: Self.requestID, content: content, trigger: nil))

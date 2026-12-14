@@ -7,6 +7,7 @@ import SwiftUI
 final class SnippetEditorController: NSObject, NSWindowDelegate {
     private let library: SnippetLibrary
     private var panel: NSPanel?
+    var isOpen: Bool { panel != nil }
     private var confirmation = PressConfirmation()
 
     private let theme: ThemeController

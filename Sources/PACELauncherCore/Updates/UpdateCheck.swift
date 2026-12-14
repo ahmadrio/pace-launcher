@@ -1,7 +1,7 @@
 import Foundation
 
-/// Decides what a check of GitHub Releases means. PACE only tells the user
-/// about a new version and opens its release page; it never installs.
+/// Decides what a check of GitHub Releases means. PACE tells the user
+/// about a new version and installs it only when they ask.
 public enum UpdateCheck {
     /// The GitHub repository releases are published in.
     public static let repository = "ahmadrio/pace-launcher"
@@ -61,6 +61,27 @@ public enum UpdateCheck {
     public static func releasePage(for release: GitHubRelease) -> URL {
         let tag = release.tag.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? release.version.description
         return URL(string: "https://github.com/\(repository)/releases/tag/\(tag)")!
+    }
+
+    /// The DMG attached to a release, named by scripts/package-release.sh.
+    /// Built like `releasePage`, never from a URL in GitHub's answer.
+    public static func downloadURL(for release: GitHubRelease) -> URL {
+        let tag = release.tag.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? release.version.description
+        return URL(string: "https://github.com/\(repository)/releases/download/\(tag)/PACE-Launcher-\(release.version).dmg")!
+    }
+
+    /// Whether a downloaded app may replace this one: exactly the version
+    /// that was offered, and newer. An old release is signed just as well,
+    /// but must not come back.
+    public static func mayInstall(version: String?, offered: GitHubRelease, current: AppVersion) -> Bool {
+        guard let version = version.flatMap(AppVersion.init) else { return false }
+        return version == offered.version && version > current
+    }
+
+    /// Whether PACE can swap its own bundle: a real .app the user may write
+    /// to, not the hidden read-only copy macOS runs some downloads from.
+    public static func canReplaceApp(atPath path: String, isWritable: Bool) -> Bool {
+        path.hasSuffix(".app") && isWritable && !path.contains("/AppTranslocation/")
     }
 
     /// True the first time a version is found; `announced` is the last

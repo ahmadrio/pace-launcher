@@ -245,7 +245,12 @@ private struct UpdateSettings: View {
                 HStack {
                     Label("PACE Launcher \(release.version.description) is available", systemImage: "arrow.down.circle")
                     Spacer()
-                    Button("Download…") { updates.openDownloadPage() }
+                    if updates.installer.isInstalling {
+                        ProgressView().controlSize(.small)
+                    }
+                    Button(updates.installer.canInstall ? "Install" : "Download…") { updates.installAvailable() }
+                        .disabled(updates.installer.isInstalling)
+                        .accessibilityIdentifier("install-update")
                 }
                 .padding(8)
                 .background(.quaternary, in: .rect(cornerRadius: 6))

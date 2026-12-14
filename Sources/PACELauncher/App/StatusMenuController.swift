@@ -55,7 +55,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             addInfo("⚠︎ Test data folders in use")
         }
         if let release = updates.available {
-            addItem("Download PACE Launcher \(release.version)…", action: #selector(downloadUpdate))
+            if updates.installer.isInstalling {
+                addInfo("Installing PACE Launcher \(release.version)…")
+            } else {
+                addItem(updates.installer.canInstall ? "Install PACE Launcher \(release.version)" : "Download PACE Launcher \(release.version)…", action: #selector(installUpdate))
+            }
             menu.addItem(.separator())
         }
         let launcherCombo = hotKeys.combo(of: ShortcutID.launcher.rawValue)?.displayString ?? ""
@@ -127,8 +131,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         openWelcome()
     }
 
-    @objc private func downloadUpdate() {
-        updates.openDownloadPage()
+    @objc private func installUpdate() {
+        updates.installAvailable()
     }
 
     @objc private func checkForUpdates() {

@@ -9,12 +9,13 @@ final class HUDController {
     /// The message on screen; nil once hidden.
     private(set) var currentText: String?
 
-    func show(_ text: String, isError: Bool, duration: TimeInterval = 2.2) {
+    /// `symbol` replaces the checkmark or error sign.
+    func show(_ text: String, isError: Bool, duration: TimeInterval = 2.2, symbol: String? = nil) {
         hideTask?.cancel()
         currentText = text
         let panel = panel ?? makePanel()
         self.panel = panel
-        let host = NSHostingView(rootView: HUDView(text: text, isError: isError))
+        let host = NSHostingView(rootView: HUDView(text: text, isError: isError, symbol: symbol))
         panel.contentView = host
         // fittingSize lays the text out on one line; a message wider than
         // the HUD gets the height of its wrapped lines instead.
@@ -58,9 +59,10 @@ private struct HUDView: View {
 
     let text: String
     let isError: Bool
+    let symbol: String?
 
     var body: some View {
-        Label(text.isEmpty ? "Done" : String(text.prefix(140)), systemImage: isError ? "xmark.octagon.fill" : "checkmark.circle.fill")
+        Label(text.isEmpty ? "Done" : String(text.prefix(140)), systemImage: symbol ?? (isError ? "xmark.octagon.fill" : "checkmark.circle.fill"))
             .font(.system(size: 13, weight: .medium))
             .foregroundStyle(isError ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
             .lineLimit(2)

@@ -99,8 +99,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let updates = UpdateChecker(settings: settings)
         self.updates = updates
         // Before launching ends, so a click that started PACE is not lost.
-        updateNotifier.onOpen = { updates.openDownloadPage() }
-        updateNotifier.start()
+        updateNotifier.onOpen = { updates.installAvailable() }
+        updateNotifier.start(canInstall: updates.installer.canInstall)
         // This build may be the update an earlier notification announced.
         if updates.available == nil { updateNotifier.clear() }
 
@@ -231,10 +231,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.hud = hud
         updates.onAnnounce = { [weak self] release in
             self?.updateNotifier.announce(release, current: updates.current) {
-                let place = self?.settings.data.showMenuBarIcon ?? true ? "Download it from the menu bar." : "Run “Check for Updates” to download it."
+                let verb = updates.installer.canInstall ? "Install" : "Download"
+                let place = self?.settings.data.showMenuBarIcon ?? true ? "\(verb) it from the menu bar." : "Search for “update” in PACE to \(verb.lowercased()) it."
                 hud.show("PACE Launcher \(release.version) is available. \(place)", isError: false, duration: 6)
             }
         }
+        updates.installer.showMessage = { text, duration, isDone in
+            hud.show(text, isError: false, duration: duration, symbol: isDone ? nil : "arrow.down.circle.fill")
+        }
+        // Reopening PACE would throw these away.
+        updates.installer.reasonToWait = { [weak self] in
+            if self?.snippetEditor?.isOpen ?? false { return "Close the snippet editor to install it." }
+            if self?.settingsWindow?.hasOpenForm ?? false { return "Save or cancel the quicklink to install it." }
+            if ScriptRunner.isBusy { return "It installs when the running script ends." }
+            return nil
+        }
+        updates.installer.reportFinishedUpdate(current: updates.current)
         updates.onNoUpdate = { [weak self] in self?.updateNotifier.clear() }
         model.customContent[.scriptOutput] = { AnyView(ScriptOutputView(session: session)) }
         model.handlers[.scriptOutput] = LauncherModel.ModeHandler(

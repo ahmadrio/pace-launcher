@@ -121,4 +121,38 @@ struct UpdateCheckTests {
         // The prompt can stay unanswered, so the message does not wait for it.
         #expect(UpdateCheck.announcement(for: .notAsked) == .init(notify: false, showMessage: true, askPermission: true))
     }
+
+    @Test func `the download comes from the repo and is named by version`() throws {
+        #expect(UpdateCheck.downloadURL(for: try release("v1.2.0")).absoluteString
+            == "https://github.com/ahmadrio/pace-launcher/releases/download/v1.2.0/PACE-Launcher-1.2.0.dmg")
+        // The file always has three numbers (scripts/package-release.sh).
+        #expect(UpdateCheck.downloadURL(for: try release("v2")).absoluteString
+            == "https://github.com/ahmadrio/pace-launcher/releases/download/v2/PACE-Launcher-2.0.0.dmg")
+    }
+
+    @Test func `only the offered, newer version may be installed`() throws {
+        let current = try version("1.0.0")
+        let offered = try release("v1.2.0")
+        #expect(UpdateCheck.mayInstall(version: "1.2.0", offered: offered, current: current))
+        #expect(!UpdateCheck.mayInstall(version: "1.3.0", offered: offered, current: current))
+        #expect(!UpdateCheck.mayInstall(version: nil, offered: offered, current: current))
+        #expect(!UpdateCheck.mayInstall(version: "nightly", offered: offered, current: current))
+        // A signed old release must not come back as an "update".
+        #expect(!UpdateCheck.mayInstall(version: "0.9.0", offered: try release("v0.9.0"), current: current))
+        #expect(!UpdateCheck.mayInstall(version: "1.0.0", offered: try release("v1.0.0"), current: current))
+    }
+
+    @Test func `PACE replaces itself only where that can work`() {
+        func can(_ path: String, writable: Bool = true) -> Bool {
+            UpdateCheck.canReplaceApp(atPath: path, isWritable: writable)
+        }
+        #expect(can("/Applications/PACE Launcher.app"))
+        #expect(can("/Users/me/Applications/PACE Launcher.app"))
+        #expect(!can("/Applications/PACE Launcher.app", writable: false))
+        #expect(!can("/private/var/folders/x/T/AppTranslocation/1234/d/PACE Launcher.app"))
+        // Opened from the DMG, which is read-only.
+        #expect(!can("/Volumes/PACE Launcher/PACE Launcher.app", writable: false))
+        // `swift run`: no bundle to replace.
+        #expect(!can("/Users/me/pace/.build/debug"))
+    }
 }

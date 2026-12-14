@@ -89,7 +89,7 @@ enum CommandCatalog {
         )
     }
 
-    /// "Check for Updates": downloads a release already found, otherwise
+    /// "Check for Updates": installs a release already found, otherwise
     /// asks GitHub now and answers with a dialog.
     static func checkForUpdates(_ updates: UpdateChecker) -> LauncherCommand {
         let version = updates.current.map { "Version \($0)" } ?? "Version unknown"
@@ -103,15 +103,16 @@ enum CommandCatalog {
         } else {
             subtitle = version
         }
+        let install = updates.installer.canInstall ? "Install" : "Download"
         return LauncherCommand(
             id: "check-for-updates",
-            title: updates.available.map { "Download PACE Launcher \($0.version)" } ?? "Check for Updates",
+            title: updates.available.map { "\(install) PACE Launcher \($0.version)" } ?? "Check for Updates",
             subtitle: subtitle,
             aliases: ["check for updates", "update", "updates", "pembaruan", "version", "versi"],
             symbol: "arrow.down.circle",
-            actionTitle: updates.available == nil ? "Check" : "Download",
+            actionTitle: updates.available == nil ? "Check" : install,
             action: .run {
-                if updates.available != nil { updates.openDownloadPage() } else { updates.checkNow() }
+                if updates.available != nil { updates.installAvailable() } else { updates.checkNow() }
             }
         )
     }

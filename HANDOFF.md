@@ -96,7 +96,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
   - Desain: `docs/superpowers/specs/2026-11-12-tahap-25-design.md`
   - Rencana: `docs/superpowers/plans/2026-11-12-tahap-25.md`
   - Ledger: `docs/superpowers/plans/2026-11-12-tahap-25-ledger.md`
-- **Tahap 26** (perintah "Reindex Applications", notifikasi macOS untuk versi baru) selesai di branch `tahap-26` (14 Des 2026). Merge, push, dan rilis menunggu keputusan Pace.
+- **Tahap 26** (perintah "Reindex Applications", notifikasi macOS untuk versi baru) selesai, di-merge ke `main`, dan dirilis sebagai **v1.1.0** (14 Des 2026, disetujui Pace: "ya, merge, push, dan rilis v1.1.0"): https://github.com/ahmadrio/pace-launcher/releases/tag/v1.1.0.
   - Desain: `docs/superpowers/specs/2026-12-14-tahap-26-design.md`
   - Rencana: `docs/superpowers/plans/2026-12-14-tahap-26.md`
   - Ledger: `docs/superpowers/plans/2026-12-14-tahap-26-ledger.md`
@@ -320,7 +320,9 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
   - Klik notifikasi juga mengirim event "reopen" ke app. PACE mengabaikan reopen dalam 1 detik setelah klik; tanpa itu panel launcher berkedip muncul.
   - Dengan dua salinan terpasang (uji dan `/Applications`), klik ikut membuka salinan yang lain.
 - **Uji UI tanpa mengetik ke app lain:** isi field lewat Accessibility (`set value`), lalu kirim ↩ dengan `CGEvent.postToPid` ke proses uji.
-- v1.0.1 masih memakai HUD. Notifikasi baru terlihat mulai dari versi sesudah rilis yang memuat tahap ini.
+- v1.0.1 masih memakai HUD, jadi notifikasi baru terlihat mulai dari versi sesudah v1.1.0.
+- **Uji build rilis di samping PACE asli:** salin app dari DMG ke `~/Applications` dengan nama lain, lalu `open -n … --args -PACEDataRootOverride <folder> -PACEiCloudRootOverride <folder> -welcomeShown.testData YES`. Argumen hanya berlaku untuk proses itu, jadi app asli tidak perlu dimatikan dan tidak ada kunci uji yang tersisa.
+- **Rilis v1.1.0 (14 Des 2026):** DMG dari `e54cd37` (tag `v1.1.0`, annotated), SHA-256 `0e166fbcd1e041a13e39712e8821be6454192daf24778fc88f0a2d464b821c6f`. `gitleaks` pada commit baru: tidak ada kebocoran. Dicek setelah terbit: `releases/latest` mengembalikan `v1.1.0`, DMG yang diunduh dari GitHub lolos `shasum -c` dan identik dengan file lokal.
 
 ## Rencana rilis publik (keputusan Pace, 10 Nov 2026, 23:00–23:12)
 - **Publik, tanpa Apple Developer Program**: tidak dinotarisasi; pengguna membuka lewat System Settings › Privacy & Security › Open Anyway. Ditandatangani dengan sertifikat **self-signed** (identitas tetap antar versi supaya izin pengguna bertahan setelah update), bukan sertifikat Apple Development.
@@ -334,7 +336,7 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
   4. Tahap 24 (selesai, dipublikasikan 11 Nov 2026): README, LICENSE (GPL-3.0), kebijakan privasi, pemindaian akhir, repo publik, rilis v1.0.0.
 
 ## Langkah berikutnya
-1. **Tahap 26 menunggu keputusan Pace:** merge `tahap-26` ke `main`, push, dan rilis v1.1.0. Mac Pace menjalankan v1.0.1 dari `/Applications` (14 Des 2026); izin notifikasinya sudah diberikan saat uji.
+1. **Mac Pace masih menjalankan v1.0.1** dari `/Applications` (per 14 Des 2026). Update ke v1.1.0 lewat DMG, lalu Open Anyway sekali; izin notifikasi sudah diberikan saat uji.
 2. **Rilis berikutnya** mengikuti `docs/RELEASING.md` (naikkan versi, catatan di `docs/releases/`, `make release`, tag, `gh release create`). `origin` = `https://github.com/ahmadrio/pace-launcher.git`; push ke `main`, tag, dan rilis hanya dengan persetujuan Pace. v1.0.0 sudah terpasang dari GitHub di Mac Pace (11 Nov 06:37); izin diberikan lewat jendela sambutan.
 3. Minor yang ditunda di ledger tahap 23.
 4. Minor yang ditunda di ledger tahap 20 (dan sisa: gambar clipboard dibaca di main thread sebelum cek 20 MB, konflik dengan app yang memakai event tap tidak terdeteksi, `recordsUse` belum punya unit test; runner perintah sistem hanya diverifikasi dengan membaca kode).

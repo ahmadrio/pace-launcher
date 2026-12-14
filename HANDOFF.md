@@ -350,6 +350,13 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
   4. Tahap 24 (selesai, dipublikasikan 11 Nov 2026): README, LICENSE (GPL-3.0), kebijakan privasi, pemindaian akhir, repo publik, rilis v1.0.0.
 
 ## Langkah berikutnya
+**Ditunda atas permintaan Pace (14 Des 2026): "dicatat dulu, kapan-kapan kita kerjakan".** Tidak ada yang mendesak. Urutan usulan Claude:
+- **Pace:** cadangkan sertifikat "PACE Launcher Signing" sebagai `.p12` di luar repo (langkahnya di `docs/RELEASING.md`), dan coba tempel satu item dari Clipboard History di v1.2.0 untuk memastikan izin Accessibility masih berlaku.
+- **Fitur baru:** tanya Pace apa yang masih sering ia kerjakan lewat app lain (nomor 6).
+- **Perapian kecil, calon v1.2.1:** baca gambar clipboard di luar main thread (nomor 4) dan batasi total waktu cek update, `timeoutIntervalForResource` sekitar 15 detik (ledger tahap 23). Rilisnya sekaligus menguji tombol **Install** di Mac Pace (nomor 1).
+- **Uji yang belum dilakukan:** snapping di beberapa monitor dan di app Chromium/Electron (lihat "Belum diuji").
+
+Rincian:
 1. **Mac Pace menjalankan v1.2.0** dari `/Applications` (dipasang 14 Des 2026 dari DMG rilis GitHub). Versi berikutnya dipasang lewat tombol **Install**; itu sekaligus uji pertama updater di Mac ini dengan app dan data asli.
 2. **Rilis berikutnya** mengikuti `docs/RELEASING.md` (naikkan versi, catatan di `docs/releases/`, `make release`, tag, `gh release create`). `origin` = `https://github.com/ahmadrio/pace-launcher.git`; push ke `main`, tag, dan rilis hanya dengan persetujuan Pace. v1.0.0 sudah terpasang dari GitHub di Mac Pace (11 Nov 06:37); izin diberikan lewat jendela sambutan.
 3. Minor yang ditunda di ledger tahap 23.

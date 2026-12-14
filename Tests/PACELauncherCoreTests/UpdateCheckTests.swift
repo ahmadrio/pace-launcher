@@ -114,4 +114,11 @@ struct UpdateCheckTests {
         #expect(!UpdateCheck.shouldAnnounce(try release("v1.1"), announced: "1.1.0"))
         #expect(UpdateCheck.shouldAnnounce(try release("v1.2.0"), announced: "1.1.0"))
     }
+
+    @Test func `a new version is announced whatever the notification permission`() {
+        #expect(UpdateCheck.announcement(for: .allowed) == .init(notify: true, showMessage: false, askPermission: false))
+        #expect(UpdateCheck.announcement(for: .denied) == .init(notify: false, showMessage: true, askPermission: false))
+        // The prompt can stay unanswered, so the message does not wait for it.
+        #expect(UpdateCheck.announcement(for: .notAsked) == .init(notify: false, showMessage: true, askPermission: true))
+    }
 }

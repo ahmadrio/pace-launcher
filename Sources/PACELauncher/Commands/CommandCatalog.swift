@@ -116,6 +116,19 @@ enum CommandCatalog {
         )
     }
 
+    /// Scans the application folders now instead of on the next open.
+    static func reindexApps(run: @escaping () -> Void) -> LauncherCommand {
+        LauncherCommand(
+            id: "reindex-apps",
+            title: "Reindex Applications",
+            subtitle: "Find new and removed apps, refresh their icons",
+            aliases: ["reindex", "refresh apps", "rescan", "rescan applications", "indeks ulang"],
+            symbol: "arrow.clockwise",
+            actionTitle: "Reindex",
+            action: .stay(run)
+        )
+    }
+
     static func windowCommands(perform: @escaping (WindowAction) -> Void) -> [LauncherCommand] {
         WindowAction.allCases.map { action in
             let shortcut = action.defaultHotKey.flatMap(KeyCombo.init)?.displayString

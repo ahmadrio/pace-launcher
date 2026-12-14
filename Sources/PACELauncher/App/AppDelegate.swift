@@ -38,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var autoExpand: AutoExpandController?
     private var sync: SyncController?
     private var updates: UpdateChecker?
+    private let updateNotifier = UpdateNotifier()
     private var welcome: WelcomeWindowController?
 
     /// With sync on, quitting writes one last clipboard backup first
@@ -97,6 +98,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let hotKeys = HotKeyCenter()
         let updates = UpdateChecker(settings: settings)
         self.updates = updates
+        // Before launching ends, so a click that started PACE is not lost.
+        updateNotifier.onOpen = { updates.openDownloadPage() }
+        updateNotifier.start()
+        // This build may be the update an earlier notification announced.
+        if updates.available == nil { updateNotifier.clear() }
 
         let windowCommands = CommandCatalog.windowCommands { action in
             windows.perform(action, on: panelController.targetApp)
@@ -119,6 +125,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     openSettings: { self?.settingsWindow?.show() },
                     openAppearance: { self?.settingsWindow?.show(section: .appearance) }
                 )
+                + [CommandCatalog.reindexApps(run: {
+                    icons.removeAll()
+                    indexer.reindex { summary in
+                        if panelController.isVisible, model.mode == .root {
+                            model.notice = summary
+                        } else {
+                            self?.hud?.show(summary, isError: false)
+                        }
+                    }
+                })]
                 + [CommandCatalog.checkForUpdates(updates), CommandCatalog.welcome(open: { self?.welcome?.show() })]
         }
         let search = LauncherSearch(
@@ -214,9 +230,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let hud = HUDController()
         self.hud = hud
         updates.onAnnounce = { [weak self] release in
-            let place = self?.settings.data.showMenuBarIcon ?? true ? "Download it from the menu bar." : "Run “Check for Updates” to download it."
-            hud.show("PACE Launcher \(release.version) is available. \(place)", isError: false, duration: 6)
+            self?.updateNotifier.announce(release, current: updates.current) {
+                let place = self?.settings.data.showMenuBarIcon ?? true ? "Download it from the menu bar." : "Run “Check for Updates” to download it."
+                hud.show("PACE Launcher \(release.version) is available. \(place)", isError: false, duration: 6)
+            }
         }
+        updates.onNoUpdate = { [weak self] in self?.updateNotifier.clear() }
         model.customContent[.scriptOutput] = { AnyView(ScriptOutputView(session: session)) }
         model.handlers[.scriptOutput] = LauncherModel.ModeHandler(
             actions: {
@@ -636,7 +655,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         maintenance.start()
         self.clipboardMaintenance = maintenance
-        let settingsWindow = SettingsWindowController(settings: settings, scripts: scriptLibrary, autoExpand: autoExpand, sync: sync, shortcuts: recorder, clipboard: maintenance, updates: updates)
+        let settingsWindow = SettingsWindowController(settings: settings, scripts: scriptLibrary, autoExpand: autoExpand, sync: sync, shortcuts: recorder, clipboard: maintenance, updates: updates, notifier: updateNotifier)
         self.settingsWindow = settingsWindow
         let welcome = WelcomeWindowController(
             settings: settings, hotKeys: hotKeys, autoExpand: autoExpand,

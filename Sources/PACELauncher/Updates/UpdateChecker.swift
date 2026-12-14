@@ -23,6 +23,8 @@ final class UpdateChecker {
     @ObservationIgnored var isPaused: () -> Bool = { false }
     /// An automatic check found a version the user was not told about.
     @ObservationIgnored var onAnnounce: (GitHubRelease) -> Void = { _ in }
+    /// GitHub answered that nothing newer than this build exists.
+    @ObservationIgnored var onNoUpdate: () -> Void = {}
 
     @ObservationIgnored private let settings: SettingsStore
     @ObservationIgnored private let defaults: UserDefaults
@@ -150,6 +152,7 @@ final class UpdateChecker {
             rememberAnswer()
             available = nil
             defaults.removeObject(forKey: Self.key("availableUpdateTag"))
+            onNoUpdate()
             Log.app.notice("update check: \(outcome == .noRelease ? "no release published" : "up to date", privacy: .public)")
         case .failed(let reason):
             // A failed check is tried again on the next hourly tick.

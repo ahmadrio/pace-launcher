@@ -11,4 +11,9 @@ final class IconCache {
         images[path] = image
         return image
     }
+
+    /// Icons are read again when next shown, for apps that changed theirs.
+    func removeAll() {
+        images.removeAll()
+    }
 }

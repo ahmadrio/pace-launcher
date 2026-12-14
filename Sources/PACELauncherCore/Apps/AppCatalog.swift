@@ -36,6 +36,18 @@ public enum AppCatalog {
         }
     }
 
+    /// "Indexed 143 applications · 2 added, 1 removed"; the second part only
+    /// when something changed. An app that moved is still the same app.
+    public static func indexSummary(old: [AppEntry], new: [AppEntry]) -> String {
+        let before = Set(old.map(\.usageID))
+        let after = Set(new.map(\.usageID))
+        let added = after.subtracting(before).count
+        let removed = before.subtracting(after).count
+        let changes = [added > 0 ? "\(added) added" : nil, removed > 0 ? "\(removed) removed" : nil].compactMap { $0 }
+        let total = "Indexed \(new.count) application\(new.count == 1 ? "" : "s")"
+        return changes.isEmpty ? total : total + " · " + changes.joined(separator: ", ")
+    }
+
     /// Lower is better.
     private static func rank(_ entry: AppEntry) -> (Int, Int) {
         let folder = switch entry.path {

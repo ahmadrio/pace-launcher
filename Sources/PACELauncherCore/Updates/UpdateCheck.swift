@@ -68,4 +68,30 @@ public enum UpdateCheck {
     public static func shouldAnnounce(_ release: GitHubRelease, announced: String?) -> Bool {
         release.version.description != announced
     }
+
+    /// Whether macOS lets PACE post notifications.
+    public enum NotificationPermission: Sendable {
+        case allowed, denied, notAsked
+    }
+
+    /// How to tell the user about a new version found by itself.
+    public struct Announcement: Equatable, Sendable {
+        /// Post a macOS notification.
+        public let notify: Bool
+        /// Show PACE's own short message.
+        public let showMessage: Bool
+        /// Ask for permission, and notify once it is given.
+        public let askPermission: Bool
+    }
+
+    /// A new version is always announced: the message covers every case
+    /// without a notification. It does not wait for the permission prompt,
+    /// which can stay unanswered.
+    public static func announcement(for permission: NotificationPermission) -> Announcement {
+        switch permission {
+        case .allowed: Announcement(notify: true, showMessage: false, askPermission: false)
+        case .denied: Announcement(notify: false, showMessage: true, askPermission: false)
+        case .notAsked: Announcement(notify: false, showMessage: true, askPermission: true)
+        }
+    }
 }

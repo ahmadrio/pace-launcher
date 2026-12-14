@@ -113,3 +113,28 @@ struct AppCatalogTests {
         #expect(AppCatalog.deduplicated(entries).map(\.name) == ["Other", "Tool"])
     }
 }
+
+struct IndexSummaryTests {
+    private func app(_ name: String, bundleID: String? = nil, folder: String = "/Applications") -> AppEntry {
+        AppEntry(name: name, bundleID: bundleID ?? "com.example.\(name)", path: "\(folder)/\(name).app")
+    }
+
+    @Test func `names only the count when nothing changed`() {
+        let apps = [app("One"), app("Two")]
+        #expect(AppCatalog.indexSummary(old: apps, new: apps) == "Indexed 2 applications")
+        #expect(AppCatalog.indexSummary(old: [app("One")], new: [app("One")]) == "Indexed 1 application")
+        #expect(AppCatalog.indexSummary(old: [], new: []) == "Indexed 0 applications")
+    }
+
+    @Test func `counts added and removed apps`() {
+        #expect(AppCatalog.indexSummary(old: [app("One")], new: [app("One"), app("Two")]) == "Indexed 2 applications · 1 added")
+        #expect(AppCatalog.indexSummary(old: [app("One"), app("Two")], new: [app("One")]) == "Indexed 1 application · 1 removed")
+        #expect(AppCatalog.indexSummary(old: [app("One"), app("Two")], new: [app("Three"), app("Four"), app("Five")])
+            == "Indexed 3 applications · 3 added, 2 removed")
+    }
+
+    @Test func `a moved app is neither added nor removed`() {
+        let moved = app("One", folder: "/Users/me/Applications")
+        #expect(AppCatalog.indexSummary(old: [app("One")], new: [moved]) == "Indexed 1 application")
+    }
+}

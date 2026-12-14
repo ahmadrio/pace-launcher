@@ -48,6 +48,7 @@ struct SettingsView: View {
     let clipboard: ClipboardMaintenance
     let quicklinks: QuicklinkEditor
     let updates: UpdateChecker
+    let notifier: UpdateNotifier
 
     var body: some View {
         HStack(spacing: 0) {
@@ -92,7 +93,7 @@ struct SettingsView: View {
     @ViewBuilder private var detail: some View {
         switch model.section {
         case .general:
-            GeneralSettings(settings: settings, clipboard: clipboard, updates: updates)
+            GeneralSettings(settings: settings, clipboard: clipboard, updates: updates, notifier: notifier)
         case .appearance:
             AppearanceSettings(settings: settings)
         case .shortcuts:
@@ -113,6 +114,7 @@ private struct GeneralSettings: View {
     let settings: SettingsStore
     let clipboard: ClipboardMaintenance
     let updates: UpdateChecker
+    let notifier: UpdateNotifier
 
     var body: some View {
         @Bindable var settings = settings
@@ -144,7 +146,7 @@ private struct GeneralSettings: View {
 
             Divider()
 
-            UpdateSettings(settings: settings, updates: updates)
+            UpdateSettings(settings: settings, updates: updates, notifier: notifier)
 
             Divider()
 
@@ -215,6 +217,7 @@ private struct GeneralSettings: View {
 private struct UpdateSettings: View {
     let settings: SettingsStore
     let updates: UpdateChecker
+    let notifier: UpdateNotifier
 
     var body: some View {
         @Bindable var settings = settings
@@ -237,6 +240,7 @@ private struct UpdateSettings: View {
                     .disabled(updates.isChecking)
                     .accessibilityIdentifier("check-updates-now")
             }
+            notificationRow
             if let release = updates.available {
                 HStack {
                     Label("PACE Launcher \(release.version.description) is available", systemImage: "arrow.down.circle")
@@ -246,6 +250,40 @@ private struct UpdateSettings: View {
                 .padding(8)
                 .background(.quaternary, in: .rect(cornerRadius: 6))
             }
+        }
+    }
+
+    /// Whether a new version arrives as a notification, and the way to
+    /// change that. Read again whenever PACE becomes active, for a switch
+    /// flipped in System Settings.
+    private var notificationRow: some View {
+        HStack {
+            Text(notificationLine)
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+            Spacer()
+            switch notifier.permission {
+            case .notAsked?:
+                Button("Allow Notifications…") { Task { await notifier.requestPermission() } }
+                    .accessibilityIdentifier("allow-update-notifications")
+            case .denied?:
+                Button("Open Settings…") { notifier.openSystemSettings() }
+                    .accessibilityIdentifier("open-notification-settings")
+            case .allowed?, nil:
+                EmptyView()
+            }
+        }
+        .task { await notifier.refreshPermission() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await notifier.refreshPermission() }
+        }
+    }
+
+    private var notificationLine: String {
+        switch notifier.permission {
+        case .allowed?: "New versions appear as a notification"
+        case .denied?: "Notifications are off; new versions show a short message"
+        case .notAsked?, nil: "New versions show a short message"
         }
     }
 

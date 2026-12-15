@@ -40,6 +40,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var updates: UpdateChecker?
     private let updateNotifier = UpdateNotifier()
     private var welcome: WelcomeWindowController?
+    private let claudeUsage = ClaudeUsageMonitor()
+    private var island: IslandController?
 
     /// With sync on, quitting writes one last clipboard backup first
     /// (at most 10 s, so quitting never hangs).
@@ -135,6 +137,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         }
                     }
                 })]
+                + (self?.claudeUsageCommands() ?? [])
                 + [CommandCatalog.checkForUpdates(updates), CommandCatalog.welcome(open: { self?.welcome?.show() })]
         }
         let search = LauncherSearch(
@@ -671,8 +674,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         maintenance.start()
         self.clipboardMaintenance = maintenance
-        let settingsWindow = SettingsWindowController(settings: settings, scripts: scriptLibrary, autoExpand: autoExpand, sync: sync, shortcuts: recorder, clipboard: maintenance, updates: updates, notifier: updateNotifier)
+        let settingsWindow = SettingsWindowController(settings: settings, scripts: scriptLibrary, autoExpand: autoExpand, sync: sync, shortcuts: recorder, clipboard: maintenance, updates: updates, notifier: updateNotifier, claudeUsage: claudeUsage)
         self.settingsWindow = settingsWindow
+        let island = IslandController(monitor: claudeUsage, openSettings: { settingsWindow.show(section: .claudeUsage) })
+        self.island = island
+        island.apply(settings.data.claudeUsage)
         let welcome = WelcomeWindowController(
             settings: settings, hotKeys: hotKeys, autoExpand: autoExpand,
             clipboardAccess: { clipboard?.monitor.access }, updates: updates,
@@ -709,6 +715,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if old.clipboardRetention != new.clipboardRetention {
                 self.clipboardMaintenance?.prune()
             }
+            if old.claudeUsage != new.claudeUsage {
+                self.island?.apply(new.claudeUsage)
+            }
             if !old.checkForUpdates, new.checkForUpdates {
                 self.updates?.checkIfDue()
             }
@@ -741,6 +750,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func editSnippet(_ snippet: Snippet?) {
         panelController?.hide()
         snippetEditor?.open(snippet)
+    }
+
+    /// "Claude Usage": the details at the notch, or how to turn them on.
+    private func claudeUsageCommands() -> [LauncherCommand] {
+        [CommandCatalog.claudeUsage(claudeUsage.usage, run: { [weak self] in
+            guard let self else { return }
+            if self.settings.data.claudeUsage.isOn {
+                self.island?.showDetails()
+            } else {
+                self.settingsWindow?.show(section: .claudeUsage)
+            }
+        })]
     }
 
     /// Lock, sleep, screen saver, log out, restart, shut down, empty trash

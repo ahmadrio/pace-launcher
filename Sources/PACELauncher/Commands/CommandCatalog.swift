@@ -89,6 +89,21 @@ enum CommandCatalog {
         )
     }
 
+    /// Claude plan limits: opens the island's details, or the settings
+    /// while the island is off.
+    static func claudeUsage(_ usage: ClaudeUsage?, run: @escaping () -> Void) -> LauncherCommand {
+        let numbers = usage?.limits.map { "\($0.title) \($0.percentText)" }.joined(separator: " · ")
+        return LauncherCommand(
+            id: "claude-usage",
+            title: "Claude Usage",
+            subtitle: numbers ?? "Plan limits in the notch",
+            aliases: ["claude usage", "claude limit", "usage", "island", "notch", "kuota claude"],
+            symbol: "gauge.with.dots.needle.33percent",
+            actionTitle: "Show",
+            action: .run(run)
+        )
+    }
+
     /// "Check for Updates": installs a release already found, otherwise
     /// asks GitHub now and answers with a dialog.
     static func checkForUpdates(_ updates: UpdateChecker) -> LauncherCommand {

@@ -2,7 +2,7 @@
 
 Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di paket Pro. Awalnya dibuat untuk dipakai sendiri; kini disiapkan untuk rilis publik (open source, GitHub Releases).
 
-## Status (14 Des 2026)
+## Status (16 Des 2026)
 - **Tahap 1 dan 2** selesai dan sudah di-merge ke `main`.
 - **Tahap 3** selesai dan sudah di-merge ke `main` (10 Nov 2026).
   - Desain: `docs/superpowers/specs/2026-11-10-tahap-3-design.md`
@@ -103,6 +103,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
 - **Tahap 27** (klik Install mengunduh, memasang, dan membuka ulang PACE) selesai, di-merge ke `main`, dan dirilis sebagai **v1.2.0** (14 Des 2026, disetujui Pace: "ya, merge, push, dan rilis v1.2.0"): https://github.com/ahmadrio/pace-launcher/releases/tag/v1.2.0.
   - Desain: `docs/superpowers/specs/2026-12-14-tahap-27-design.md`
   - Ledger: `docs/superpowers/plans/2026-12-14-tahap-27-ledger.md`
+- **Tahap 28** (usage Claude di notch) selesai dan di-merge ke `main` (16 Des 2026, disetujui Pace: "iya, commit dan merge ke main"). Belum di-push dan belum dirilis. Rincian di bagian Tahap 28.
 
 | Fitur | Cara pakai |
 |---|---|
@@ -128,6 +129,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
 | **Sambutan & izin** | Jendela "Welcome to PACE Launcher" muncul **sekali per Mac** saat pertama dibuka: PACE ada di menu bar (tanpa ikon Dock), shortcut launcher aktual (catatan oranye + "Change Shortcut…" kalau dipakai app lain), dan empat izin (Accessibility, Input Monitoring, Paste from Other Apps, Automation) dengan kegunaan, status yang dibaca ulang tiap detik, dan tombol "Open Settings…". Juga toggle cek update dan Launch at login. Dibuka lagi lewat menu bar atau perintah "Welcome & Permissions" (`izin`, `permissions`, `welcome`, `setup`, `onboarding`). Selama jendela ini terbuka, menutup launcher tidak menyembunyikan PACE (jendelanya tetap di depan). |
 | **Cek update** | Sekali sehari (Settings › General › Updates, **default menyala**) PACE bertanya ke GitHub Releases `ahmadrio/pace-launcher`. Versi baru: notifikasi macOS sekali per versi (klik atau "Install" memasangnya); HUD kalau izin notifikasi belum ada. Izin diminta saat versi baru pertama kali ditemukan atau lewat "Allow Notifications…" di Settings. Juga item menu "Install PACE Launcher <v>" (tetap ada setelah relaunch), baris di Settings, dan perintah launcher. "Check for Updates…" / "Check Now" / perintah "Check for Updates" menjawab dengan dialog (Install / Later; up to date; belum ada rilis; gagal + alasan). **Install** mengunduh DMG, memeriksa tanda tangan dan versinya, mengganti app, lalu membuka ulang PACE (tahap 27). Kalau PACE tidak bisa mengganti dirinya, tombolnya "Download" dan membuka halaman rilis. |
 
+| **Usage Claude di notch** | Settings › Claude Usage (**default mati**). Kiri notch: persentase sesi 5 jam, kanan: mingguan; warna angka menunjukkan level (putih, kuning ≥ 75%, merah ≥ 90%). Kursor ke notch membuka detail (bar, waktu reset, perkiraan kapan habis, "Open usage page"); kursor pergi menutupnya. Pesan singkat pada 75, 90, 100% dan saat sesi reset. "Show": Session and week, Session only (left), Week only (right), Session and time to reset, Nothing until I point at it. Perintah launcher "Claude Usage". Data dari status line Claude Code (lihat Tahap 28). |
 ## Keputusan
 - Nama: **PACE Launcher** (dulu DOT Launcher). Bundle ID: `io.github.ahmadrio.PACELauncher`. Target: **khusus macOS 27**.
 - Build memakai SwiftPM + script, tanpa Xcode (hanya Command Line Tools). Tanpa dependensi eksternal. Rilis publik lewat GitHub Releases, tanpa notarisasi (lihat "Rencana rilis publik").
@@ -151,7 +153,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
 
 ## Cara kerja
 ```
-make test     # 413 test Core (Swift Testing)
+make test     # 424 test Core (Swift Testing)
 make run      # build, tanda tangani, pasang ke ~/Applications, buka
 make logs     # log stream subsystem io.github.ahmadrio.PACELauncher (termasuk debug)
 make reset-tcc   # reset izin Accessibility dan Automation (dialog izin muncul lagi)
@@ -337,6 +339,25 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
 - v1.1.0 dan sebelumnya masih membuka halaman rilis, jadi perlu sekali update manual ke v1.2.0.
 - **Rilis v1.2.0 (14 Des 2026):** DMG dari `9f669ef` (tag `v1.2.0`, annotated), SHA-256 `3495dcb8ecea47a96539173515a2b234dbe2c781c3eb1ee7fc09196a2732683d`. Sebelum terbit, build rilis memasang paket 9.9.9 lokal dengan sync menyala. Setelah terbit, unduhan identik dengan file lokal, dan salinan bernomor 1.1.9 memperbarui dirinya dari GitHub ke v1.2.0 dalam sekitar 2 detik.
 - **Ulangi uji terakhir itu setiap rilis:** salin app rilis ke `~/Applications`, turunkan nomor versinya, tanda tangani ulang, isi `PACEUpdatesURLOverride` dengan URL API GitHub, lalu klik Install.
+
+## Tahap 28: usage Claude di notch (16 Des 2026, di-merge ke `main`, belum dirilis)
+- **Permintaan Pace:** aplikasi yang otomatis mengecek usage Claude dan muncul di "island"; lalu ia memilih fitur ini masuk ke PACE. Saat uji ia meminta: tanpa ikon cincin di kiri-kanan, dan pilihan untuk menampilkan hanya sisi kiri atau kanan.
+- **Sumber data:** status line Claude Code (`rate_limits.five_hour` / `seven_day`, terdokumentasi di code.claude.com/docs/en/statusline). `claude-status.sh` (ditulis PACE di folder data lokal saat fitur menyala) menyimpan dua batas itu ke `claude-usage.json`; `ClaudeUsageMonitor` membacanya tiap 5 detik. PACE tidak menjalankan Claude Code, tidak memanggil Anthropic, tidak membaca token/Keychain, dan tidak mengubah `~/.claude/settings.json`.
+- **Status line Pace digabung (disetujui Pace, 16 Des 01.12):** `~/.claude/settings.json` tetap; `~/.claude/statusline-command.sh` mendapat 5 baris setelah blok Orca yang meneruskan input ke `$HOME/Library/Application Support/PACE Launcher/claude-status.sh` kalau file itu ada dan executable. Keluaran status line Pace tidak berubah (dibandingkan byte per byte). Baris itu belum melakukan apa-apa sampai PACE dengan fitur ini terpasang di `/Applications` dan fiturnya dinyalakan (yang menulis skrip). Cadangan skrip lama ada di scratchpad sesi ini.
+- **Batasan:** angka hanya bergerak setelah Claude Code menjawab. Pemakaian di claude.ai ikut terhitung pada laporan berikutnya.
+- **Beberapa sesi menulis file yang sama:** `ClaudeUsage.merging` mengabaikan angka lama dari sesi yang diam.
+- **Island** (`ClaudeUsage/IslandController`): panel non-key di atas menu bar, `canHide = false`, klik tembus selama tertutup, dan dibuka lewat pemantau `mouseMoved` (tanpa izin). Lebar sayap: 56 pt untuk persentase, 64 pt untuk waktu ("1h 54m"), 12 pt untuk sisi kosong; dengan satu sayap island digeser (`compactOffset`) supaya notch tetap di antara tepinya. Sisi mana yang tampil ditentukan di Core (`ClaudeUsageSettings.Style.left/right`).
+- **Diperbaiki saat uji:** cincin dihapus (permintaan Pace; warna angka menggantikannya); jarak angka ke tepi dihitung dari bagian hitam yang terlihat (dulu "100%" hanya 1 pt dari tepi karena lengkung atas 6 pt ikut dihitung); sayap waktu dilebarkan; "resets in" memakai jam saat digambar, bukan tick `TimelineView` terakhir (sesi baru sempat terbaca "5h 1m").
+- **`make test`: 424 tes lulus** (413 lama + 11 `ClaudeUsageTests`). Kode awal langsung ter-build tanpa error.
+- **Sudah diuji dengan screenshot** (salinan uji berdampingan dengan PACE asli, folder data uji, `claude-usage.json` contoh 74 → 76 → 91 → 100 lalu reset): tinggi island = notch (38 pt) dan simetris; "100%" tidak terpotong; keempat pesan muncul lalu hilang sekitar 6 detik; buka/tutup bertahap tanpa frame kosong; menu bar bisa diklik saat tertutup (menu Shottr terbuka dari bawah panel); gerigi dan "Open usage page" bekerja pada klik pertama; island tetap ada setelah launcher ditutup (termasuk jalur `NSApp.hide`); kelima pilihan "Show"; "Waiting for Claude Code"; fitur dimatikan → island hilang; di Mac Pace tidak ada ikon status yang tertutup sayap. **Angka asli** dari sesi Claude Code ini (28% / 43%, reset cocok dengan claude.ai) tampil di island.
+- **Belum diuji:** pindah Space (⌃→ sintetis tidak dijalankan macOS; panel memakai `.canJoinAllSpaces`), layar tanpa notch (island selalu memilih layar bernotch, jadi VG27AQ3A hanya terpakai kalau lid ditutup), VoiceOver, dan build rilis.
+- **Cara uji tanpa mematikan PACE asli:** `make app` (bukan `make run`, yang menjalankan `pkill`), salin ke `~/Applications/PACE Launcher Test.app`, `open -n … --args -PACEDataRootOverride … -PACEiCloudRootOverride … -welcomeShown.testData YES`, dan isi `settings.json` uji dengan `"claudeUsage":{"isOn":true}`. Tulis `claude-usage.json` secara atomik (`mv`) dan biarkan `resets_at` sama antar langkah (selisih < 120 detik = periode yang sama).
+- **Jebakan uji baru:**
+  - System Events `first process whose unix id is …` menjadi rujukan **berdasarkan nama** ("PACELauncher"); dengan dua salinan berjalan, perintah bisa mengenai PACE asli. Pakai AX langsung per pid (`AXUIElementCreateApplication`).
+  - `CGEvent` `mouseMoved` yang di-post tidak menggerakkan kursor; pakai `CGWarpMouseCursorPosition` lalu post `mouseMoved`.
+  - Launcher salinan uji dibuka dengan Apple Event reopen ke pid-nya, dan ditutup dengan Esc lewat `CGEvent.postToPid` (Esc tidak pernah sampai ke terminal). "Close esc" di footer hanya teks.
+  - `NSRunningApplication.hide()` dari proses lain mengembalikan `false` untuk PACE.
+  - Status item menu bar tidak muncul di `CGWindowList`; bandingkan screenshot menu bar dengan fitur nyala dan mati.
 
 ## Rencana rilis publik (keputusan Pace, 10 Nov 2026, 23:00–23:12)
 - **Publik, tanpa Apple Developer Program**: tidak dinotarisasi; pengguna membuka lewat System Settings › Privacy & Security › Open Anyway. Ditandatangani dengan sertifikat **self-signed** (identitas tetap antar versi supaya izin pengguna bertahan setelah update), bukan sertifikat Apple Development.

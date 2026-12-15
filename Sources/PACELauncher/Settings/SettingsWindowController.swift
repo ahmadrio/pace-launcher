@@ -14,11 +14,12 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let quicklinks: QuicklinkEditor
     private let updates: UpdateChecker
     private let notifier: UpdateNotifier
+    private let claudeUsage: ClaudeUsageMonitor
     private var window: NSWindow?
     /// A quicklink form is open and not saved yet.
     var hasOpenForm: Bool { isVisible && quicklinks.draft != nil }
 
-    init(settings: SettingsStore, scripts: ScriptLibrary, autoExpand: AutoExpandController, sync: SyncController, shortcuts: ShortcutRecorder, clipboard: ClipboardMaintenance, updates: UpdateChecker, notifier: UpdateNotifier) {
+    init(settings: SettingsStore, scripts: ScriptLibrary, autoExpand: AutoExpandController, sync: SyncController, shortcuts: ShortcutRecorder, clipboard: ClipboardMaintenance, updates: UpdateChecker, notifier: UpdateNotifier, claudeUsage: ClaudeUsageMonitor) {
         self.settings = settings
         self.scripts = scripts
         self.autoExpand = autoExpand
@@ -27,6 +28,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         self.clipboard = clipboard
         self.updates = updates
         self.notifier = notifier
+        self.claudeUsage = claudeUsage
         quicklinks = QuicklinkEditor(settings: settings)
     }
 
@@ -68,7 +70,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.delegate = self
         shortcuts.window = window
-        window.contentView = NSHostingView(rootView: SettingsView(model: model, settings: settings, scripts: scripts, autoExpand: autoExpand, sync: sync, shortcuts: shortcuts, clipboard: clipboard, quicklinks: quicklinks, updates: updates, notifier: notifier))
+        window.contentView = NSHostingView(rootView: SettingsView(model: model, settings: settings, scripts: scripts, autoExpand: autoExpand, sync: sync, shortcuts: shortcuts, clipboard: clipboard, quicklinks: quicklinks, updates: updates, notifier: notifier, claudeUsage: claudeUsage))
         if !window.setFrameUsingName("PACESettingsWindow") {
             window.center()
         }

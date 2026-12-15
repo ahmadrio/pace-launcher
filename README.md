@@ -36,6 +36,7 @@ Press **⌥Space** anywhere. The app you were using stays in front, so pasting a
 - **Quicklinks**: saved URLs with `{query}`, such as `gh pace launcher` to search GitHub, each opening in the browser you choose.
 - **Script commands**: run your own scripts with arguments, a confirmation step, and output in the launcher or a small message. A header such as `# @pace.title Deploy` makes a script appear; the `@raycast.*` header format is read as well.
 - **AI chat and translation** that run on your Mac (Apple's on-device model and translation).
+- **Claude usage in the notch** (off by default): how much of your Claude plan's 5-hour session and week is used, when it resets, and a short message at 75, 90 and 100%. Claude Code reports the numbers through its status line; **Settings › Claude Usage** shows how to connect it.
 - **Emoji picker** with skin tones, **system commands** (lock, sleep, log out, restart, shut down, empty trash, toggle dark mode), **themes**, and **custom shortcuts** for almost every command.
 - **Optional iCloud sync** for snippets, notes, scripts and settings, with clipboard backups.
 

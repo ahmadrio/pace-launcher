@@ -11,6 +11,7 @@ Everything lives on your Mac unless you turn on iCloud sync.
 | Clipboard history (text, rich text, files, images) | `clipboard.sqlite` and `Clipboard Images/` in the same folder |
 | AI chats | `chat.sqlite` in the same folder |
 | Cached exchange rates | `exchange-rates.json` in the same folder |
+| Claude plan limits (two percentages and their reset times), when you connect Claude Code | `claude-usage.json` in the same folder, written by `claude-status.sh` |
 | Snippets, notes, script commands, settings | `Snippets/`, `Notes/`, `Scripts/` and `settings.json` in the same folder, or in iCloud Drive › PACE Launcher when sync is on |
 | Things that belong to this Mac (sync on or off, extra script folders, window positions, first launch, last update check) | macOS preferences for `io.github.ahmadrio.PACELauncher` |
 
@@ -40,6 +41,9 @@ These requests carry no cookies, no information about you, no app version and no
 The notification about a new version is created on your Mac from that answer. PACE uses no push notification service.
 
 Opening a quicklink or a release page hands the address to your browser.
+
+## Claude usage (off by default)
+When you turn on **Settings › Claude Usage**, PACE writes a small script, `claude-status.sh`, and shows a setting that makes Claude Code use it as its status line. You add that setting yourself. Claude Code then hands the script its session details; the script saves only the plan limits, and PACE reads them from that file. PACE does not contact Anthropic and does not read your Claude account, its sign-in or your conversations.
 
 ## On-device features
 - **AI chat** uses Apple's on-device language model.

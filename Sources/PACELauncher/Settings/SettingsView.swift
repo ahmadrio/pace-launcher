@@ -3,7 +3,7 @@ import Observation
 import SwiftUI
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, appearance, shortcuts, snippets, quicklinks, scripts, sync
+    case general, appearance, shortcuts, snippets, quicklinks, scripts, claudeUsage, sync
 
     var id: String { rawValue }
 
@@ -15,6 +15,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .snippets: "Snippets"
         case .quicklinks: "Quicklinks"
         case .scripts: "Scripts"
+        case .claudeUsage: "Claude Usage"
         case .sync: "Sync"
         }
     }
@@ -27,6 +28,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .snippets: "text.quote"
         case .quicklinks: "link"
         case .scripts: "terminal"
+        case .claudeUsage: "gauge.with.dots.needle.33percent"
         case .sync: "icloud"
         }
     }
@@ -49,6 +51,7 @@ struct SettingsView: View {
     let quicklinks: QuicklinkEditor
     let updates: UpdateChecker
     let notifier: UpdateNotifier
+    let claudeUsage: ClaudeUsageMonitor
 
     var body: some View {
         HStack(spacing: 0) {
@@ -104,6 +107,8 @@ struct SettingsView: View {
             SnippetSettings(settings: settings, autoExpand: autoExpand)
         case .quicklinks:
             QuicklinksSettings(settings: settings, editor: quicklinks)
+        case .claudeUsage:
+            ClaudeUsageSettingsView(settings: settings, monitor: claudeUsage)
         case .sync:
             SyncSettings(sync: sync, settings: settings)
         }

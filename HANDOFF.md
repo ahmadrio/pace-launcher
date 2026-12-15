@@ -103,7 +103,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
 - **Tahap 27** (klik Install mengunduh, memasang, dan membuka ulang PACE) selesai, di-merge ke `main`, dan dirilis sebagai **v1.2.0** (14 Des 2026, disetujui Pace: "ya, merge, push, dan rilis v1.2.0"): https://github.com/ahmadrio/pace-launcher/releases/tag/v1.2.0.
   - Desain: `docs/superpowers/specs/2026-12-14-tahap-27-design.md`
   - Ledger: `docs/superpowers/plans/2026-12-14-tahap-27-ledger.md`
-- **Tahap 28** (usage Claude di notch) selesai dan di-merge ke `main` (16 Des 2026, disetujui Pace: "iya, commit dan merge ke main"). Belum di-push dan belum dirilis. Rincian di bagian Tahap 28.
+- **Tahap 28** (usage Claude di notch) selesai, di-merge ke `main` (16 Des 2026, disetujui Pace: "iya, commit dan merge ke main"), dan dirilis sebagai **v1.3.0** (16 Des 2026, Pace memilih "Rilis v1.3.0"): https://github.com/ahmadrio/pace-launcher/releases/tag/v1.3.0. Rincian di bagian Tahap 28.
 
 | Fitur | Cara pakai |
 |---|---|
@@ -340,7 +340,7 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
 - **Rilis v1.2.0 (14 Des 2026):** DMG dari `9f669ef` (tag `v1.2.0`, annotated), SHA-256 `3495dcb8ecea47a96539173515a2b234dbe2c781c3eb1ee7fc09196a2732683d`. Sebelum terbit, build rilis memasang paket 9.9.9 lokal dengan sync menyala. Setelah terbit, unduhan identik dengan file lokal, dan salinan bernomor 1.1.9 memperbarui dirinya dari GitHub ke v1.2.0 dalam sekitar 2 detik.
 - **Ulangi uji terakhir itu setiap rilis:** salin app rilis ke `~/Applications`, turunkan nomor versinya, tanda tangani ulang, isi `PACEUpdatesURLOverride` dengan URL API GitHub, lalu klik Install.
 
-## Tahap 28: usage Claude di notch (16 Des 2026, di-merge ke `main`, belum dirilis)
+## Tahap 28: usage Claude di notch (16 Des 2026)
 - **Permintaan Pace:** aplikasi yang otomatis mengecek usage Claude dan muncul di "island"; lalu ia memilih fitur ini masuk ke PACE. Saat uji ia meminta: tanpa ikon cincin di kiri-kanan, dan pilihan untuk menampilkan hanya sisi kiri atau kanan.
 - **Sumber data:** status line Claude Code (`rate_limits.five_hour` / `seven_day`, terdokumentasi di code.claude.com/docs/en/statusline). `claude-status.sh` (ditulis PACE di folder data lokal saat fitur menyala) menyimpan dua batas itu ke `claude-usage.json`; `ClaudeUsageMonitor` membacanya tiap 5 detik. PACE tidak menjalankan Claude Code, tidak memanggil Anthropic, tidak membaca token/Keychain, dan tidak mengubah `~/.claude/settings.json`.
 - **Status line Pace digabung (disetujui Pace, 16 Des 01.12):** `~/.claude/settings.json` tetap; `~/.claude/statusline-command.sh` mendapat 5 baris setelah blok Orca yang meneruskan input ke `$HOME/Library/Application Support/PACE Launcher/claude-status.sh` kalau file itu ada dan executable. Keluaran status line Pace tidak berubah (dibandingkan byte per byte). Baris itu belum melakukan apa-apa sampai PACE dengan fitur ini terpasang di `/Applications` dan fiturnya dinyalakan (yang menulis skrip). Cadangan skrip lama ada di scratchpad sesi ini.
@@ -358,6 +358,9 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
   - Launcher salinan uji dibuka dengan Apple Event reopen ke pid-nya, dan ditutup dengan Esc lewat `CGEvent.postToPid` (Esc tidak pernah sampai ke terminal). "Close esc" di footer hanya teks.
   - `NSRunningApplication.hide()` dari proses lain mengembalikan `false` untuk PACE.
   - Status item menu bar tidak muncul di `CGWindowList`; bandingkan screenshot menu bar dengan fitur nyala dan mati.
+- **Rilis v1.3.0 (16 Des 2026):** DMG dari `0be80f0` (tag `v1.3.0`, annotated), SHA-256 `d8be574e25b4ea06f6b686a57081c41df309ed0ded3d32593bc26917ff89043a`. `gitleaks` pada commit baru dan folder kerja: tidak ada kebocoran. Sebelum terbit, app dari DMG dijalankan di samping PACE asli dengan folder uji: island, panel detail, dan menutup bekerja seperti build debug. Setelah terbit: `releases/latest` mengembalikan `v1.3.0` (bukan draft/pre-release), DMG yang diunduh dari GitHub lolos `shasum -c` dan identik dengan file lokal.
+- **Install pertama dengan app dan data asli berhasil (16 Des 01.22):** v1.2.0 di `/Applications` menemukan 1.3.0, Pace mengklik Install, dan PACE terpasang serta terbuka lagi dalam sekitar 4 detik (log: "installing 1.3.0" → "installed 1.3.0; reopening"), dengan sertifikat PACE Launcher Signing dan build `20261216011757`. Setelah Pace menyalakan Settings › Claude Usage, `claude-status.sh` tertulis di folder data asli. Status line yang sudah digabung lalu mengisi `claude-usage.json`, dan notch menampilkan angka asli (32% / 43%).
+- **Catatan:** setelah update, `settings.json` asli berisi `showMenuBarIcon: false` (ditulis 01.23.27 saat Settings dipakai), jadi ikon P tidak tampil. Kode tidak pernah mengubah setelan ini sendiri; ditanyakan ke Pace.
 
 ## Rencana rilis publik (keputusan Pace, 10 Nov 2026, 23:00–23:12)
 - **Publik, tanpa Apple Developer Program**: tidak dinotarisasi; pengguna membuka lewat System Settings › Privacy & Security › Open Anyway. Ditandatangani dengan sertifikat **self-signed** (identitas tetap antar versi supaya izin pengguna bertahan setelah update), bukan sertifikat Apple Development.
@@ -378,7 +381,7 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
 - **Uji yang belum dilakukan:** snapping di beberapa monitor dan di app Chromium/Electron (lihat "Belum diuji").
 
 Rincian:
-1. **Mac Pace menjalankan v1.2.0** dari `/Applications` (dipasang 14 Des 2026 dari DMG rilis GitHub). Versi berikutnya dipasang lewat tombol **Install**; itu sekaligus uji pertama updater di Mac ini dengan app dan data asli.
+1. **Mac Pace menjalankan v1.3.0** dari `/Applications`, dipasang lewat tombol **Install** (16 Des 2026). Ini uji pertama updater dengan app dan data asli, dan berhasil.
 2. **Rilis berikutnya** mengikuti `docs/RELEASING.md` (naikkan versi, catatan di `docs/releases/`, `make release`, tag, `gh release create`). `origin` = `https://github.com/ahmadrio/pace-launcher.git`; push ke `main`, tag, dan rilis hanya dengan persetujuan Pace. v1.0.0 sudah terpasang dari GitHub di Mac Pace (11 Nov 06:37); izin diberikan lewat jendela sambutan.
 3. Minor yang ditunda di ledger tahap 23.
 4. Minor yang ditunda di ledger tahap 20 (dan sisa: gambar clipboard dibaca di main thread sebelum cek 20 MB, konflik dengan app yang memakai event tap tidak terdeteksi, `recordsUse` belum punya unit test; runner perintah sistem hanya diverifikasi dengan membaca kode).

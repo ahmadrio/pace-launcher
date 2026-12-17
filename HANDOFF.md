@@ -104,7 +104,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
   - Desain: `docs/superpowers/specs/2026-12-14-tahap-27-design.md`
   - Ledger: `docs/superpowers/plans/2026-12-14-tahap-27-ledger.md`
 - **Tahap 28** (usage Claude di notch) selesai, di-merge ke `main` (16 Des 2026, disetujui Pace: "iya, commit dan merge ke main"), dan dirilis sebagai **v1.3.0** (16 Des 2026, Pace memilih "Rilis v1.3.0"): https://github.com/ahmadrio/pace-launcher/releases/tag/v1.3.0. Rincian di bagian Tahap 28.
-- **Tahap 29** (app yang berjalan dan yang sering dipakai saat panel kosong) selesai dan sudah di-merge ke `main` (17 Des 2026, disetujui Pace: "iya, merge ke main"); belum di-push/dirilis. Mac Pace masih menjalankan v1.3.0, jadi fitur ini baru terlihat setelah rilis berikutnya. Rincian di bagian Tahap 29.
+- **Tahap 29** (app yang berjalan dan yang sering dipakai saat panel kosong) selesai, di-merge ke `main` (17 Des 2026, disetujui Pace: "iya, merge ke main"), dan dirilis sebagai **v1.4.0** (17 Des 2026, disetujui Pace: "iya, push dan rilis v1.4.0"): https://github.com/ahmadrio/pace-launcher/releases/tag/v1.4.0. Mac Pace masih menjalankan v1.3.0 sampai Install diklik. Rincian di bagian Tahap 29.
 
 | Fitur | Cara pakai |
 |---|---|
@@ -372,6 +372,7 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
 - **Sudah diuji dengan screenshot** (salinan uji, folder data uji): Running tampil dengan Calculator di atas dan TextEdit (app depan) di bawah; ⏎ membawa Calculator ke depan, panel tertutup, `usage` berisi `app:com.apple.calculator|1`; saat Calculator berjalan ia tidak muncul dua kali; setelah ditutup ia pindah ke Frequently Used; mengetik `calc` menampilkan hasil seperti sebelumnya tanpa judul bagian.
 - **Belum diuji:** daftar yang cukup panjang untuk di-scroll (di Mac uji hanya 6 app berjalan), VoiceOver.
 - **Batasan:** urutan "terakhir aktif" mulai dari nol setiap PACE dibuka ulang; sebelum itu urutannya mengikuti frecency.
+- **Rilis v1.4.0 (17 Des 2026):** DMG dari `b654452` (tag `v1.4.0`, annotated), SHA-256 `17edb9f6f394149b7d11dbaa220a6b189e229a116dce9e48c24a308cf9969531`. `gitleaks` pada 3 commit baru: tidak ada kebocoran. Setelah terbit: `releases/latest` = `v1.4.0` (bukan draft/pre-release); DMG yang diunduh dari GitHub lolos `shasum -c` dan identik dengan file lokal.
 
 ## Rencana rilis publik (keputusan Pace, 10 Nov 2026, 23:00–23:12)
 - **Publik, tanpa Apple Developer Program**: tidak dinotarisasi; pengguna membuka lewat System Settings › Privacy & Security › Open Anyway. Ditandatangani dengan sertifikat **self-signed** (identitas tetap antar versi supaya izin pengguna bertahan setelah update), bukan sertifikat Apple Development.

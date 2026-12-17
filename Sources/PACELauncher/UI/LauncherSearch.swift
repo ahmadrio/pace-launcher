@@ -25,6 +25,13 @@ final class LauncherSearch {
     var quicklinks: () -> [Quicklink] = { [] }
     var openQuicklink: ((Quicklink, String) -> Void)?
     var enterQuicklink: ((Quicklink) -> Void)?
+    /// Apps running now, when each was last in front, and the key (bundle id
+    /// or path) of the app that was in front when the panel opened.
+    var runningApps: () -> [RunningAppInfo] = { [] }
+    var lastActive: () -> [String: Date] = { [:] }
+    var frontmostKey: () -> String? = { nil }
+
+    static let frequentLimit = 8
 
     private let indexer: AppIndexer
     private let usage: UsageStore?
@@ -82,6 +89,9 @@ final class LauncherSearch {
         for index in ranked.indices {
             ranked[index].frecency = usage?.frecency(for: ranked[index].id, now: now) ?? 0
         }
+        if query.trimmingCharacters(in: .whitespaces).isEmpty {
+            return homeResults(ranked: ranked, now: now)
+        }
         let matches = ResultRanker.rank(query, ranked, limit: 30).compactMap { id in
             items[id].flatMap { result(for: $0, id: id) }
         }
@@ -90,6 +100,48 @@ final class LauncherSearch {
         let calculation = conversion(for: query) ?? dateRow(for: query) ?? calculation(for: query)
         return [calculation, inlineQuicklink(for: query)].compactMap { $0 } + matches
             + [calculation == nil ? askAIRow(for: query) : nil].compactMap { $0 }
+    }
+
+    /// Before anything is typed: the apps running now, then what is used most.
+    private func homeResults(ranked: [SearchCandidate<String>], now: Date) -> [LauncherResult] {
+        let running = RunningAppOrder.sorted(
+            runningApps(), lastActive: lastActive(), frontmost: frontmostKey(),
+            frecency: { [usage] in usage?.frecency(for: $0, now: now) ?? 0 }
+        )
+        var rows = running.map(runningRow)
+        let frecent = HomeSections.frequent(
+            rankedIDs: ResultRanker.rank("", ranked, limit: 30),
+            excluding: Set(running.map(\.usageID)),
+            limit: Self.frequentLimit
+        )
+        for id in frecent {
+            guard var row = items[id].flatMap({ result(for: $0, id: id) }) else { continue }
+            row.section = "Frequently Used"
+            rows.append(row)
+        }
+        return rows
+    }
+
+    private func runningRow(_ app: RunningAppInfo) -> LauncherResult {
+        // The indexed entry when there is one, so the app opens the same way
+        // as from search.
+        let entry = indexer.apps.first { $0.usageID == app.usageID }
+            ?? AppEntry(name: app.name, bundleID: app.bundleID, path: app.path)
+        let id = app.usageID
+        var row = LauncherResult(
+            id: "running:" + app.key,
+            title: app.name,
+            subtitle: Self.folderName(of: app.path),
+            icon: .image(icons.icon(forPath: app.path)),
+            accessory: "Running",
+            actionTitle: "Switch To",
+            action: .run { [weak self] in
+                self?.recordUse(id)
+                AppLauncher.open(entry)
+            }
+        )
+        row.section = "Running"
+        return row
     }
 
     /// Sends a root query to AI Chat. Set by the composition root.

@@ -30,6 +30,8 @@ struct LauncherResult: Identifiable {
     let actionTitle: String
     let action: Action
     var secondaryActions: [SecondaryAction] = []
+    /// Heading shown above the first row of a group (root list before typing).
+    var section: String? = nil
 }
 
 @Observable

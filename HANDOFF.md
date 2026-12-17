@@ -2,7 +2,7 @@
 
 Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di paket Pro. Awalnya dibuat untuk dipakai sendiri; kini disiapkan untuk rilis publik (open source, GitHub Releases).
 
-## Status (16 Des 2026)
+## Status (17 Des 2026)
 - **Tahap 1 dan 2** selesai dan sudah di-merge ke `main`.
 - **Tahap 3** selesai dan sudah di-merge ke `main` (10 Nov 2026).
   - Desain: `docs/superpowers/specs/2026-11-10-tahap-3-design.md`
@@ -104,10 +104,11 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
   - Desain: `docs/superpowers/specs/2026-12-14-tahap-27-design.md`
   - Ledger: `docs/superpowers/plans/2026-12-14-tahap-27-ledger.md`
 - **Tahap 28** (usage Claude di notch) selesai, di-merge ke `main` (16 Des 2026, disetujui Pace: "iya, commit dan merge ke main"), dan dirilis sebagai **v1.3.0** (16 Des 2026, Pace memilih "Rilis v1.3.0"): https://github.com/ahmadrio/pace-launcher/releases/tag/v1.3.0. Rincian di bagian Tahap 28.
+- **Tahap 29** (app yang berjalan dan yang sering dipakai saat panel kosong) selesai di branch `tahap-29-home` (17 Des 2026), **belum di-merge**. Rincian di bagian Tahap 29.
 
 | Fitur | Cara pakai |
 |---|---|
-| Launcher | ⌥Space membuka panel. App yang sedang aktif tetap di depan. ⌘C, ⌘V, ⌘A, dan ⌘Z berfungsi di kolom pencarian. |
+| Launcher | ⌥Space membuka panel. App yang sedang aktif tetap di depan. ⌘C, ⌘V, ⌘A, dan ⌘Z berfungsi di kolom pencarian. **Sebelum mengetik** (Tahap 29): bagian **Running** (app yang berjalan, urut seperti ⌘Tab; app yang sedang di depan paling bawah; ⏎ = pindah ke app itu) lalu **Frequently Used** (maks. 8 item yang paling sering dipakai, tanpa app yang sudah ada di Running). |
 | Cari & buka aplikasi | Pencarian fuzzy (`vsc` → Visual Studio Code). Urutan hasil belajar dari pemakaian. Daftar app dipindai ulang saat launcher dibuka (kalau umurnya lebih dari 60 detik); **"Reindex Applications"** (`reindex`, `rescan`, `indeks ulang`) memindai saat itu juga, menyegarkan ikon, dan menyebut hasilnya di footer. |
 | Kalkulator | Ketik `(2+3)*4/3`, lalu ⏎ untuk menyalin. Titik dan koma sama-sama diterima sebagai desimal. Hasil ditampilkan dengan pemisah ribuan locale (`1.500.001`), tetapi disalin tanpa pemisah. **Konversi unit**: `10 km to mi`, `100 f in c`, `1 GiB to MB`, `3 meters ke feet` (panjang, massa, suhu, volume, luas, kecepatan, waktu, data). **Kurs**: `100 usd to idr`, `€50 in usd`, `$25` (ke mata uang locale), kurs dari ExchangeRate-API; hasil di bawah 1 memakai 3 digit signifikan (`1 idr to usd` = 0,0000553 USD). **Singkatan angka**: `1jt + 500rb`, `10k usd to idr`, `Rp 50rb`, `1 juta rupiah to usd` (k/rb/ribu, jt/juta, miliar, triliun, thousand/million/billion/trillion). `Mb`/`Gb` = bit, `mb`/`MB` = byte. ⏎ menyalin angka tanpa pemisah ribuan. **Tanggal & jam**: `now + 3 days`, `today + 2 weeks`, `besok + 1 bulan`, `days until 17 aug` / `hari menuju 17 agustus` (⏎ menyalin angkanya), `time in tokyo` / `jam di tokyo`, `5pm in london`, `23.00 wib in tokyo` (menandai hari yang berbeda), **selisih** `17 aug - 1 jan` / `days between … and …` (hari absolut; tanpa tahun = tahun ini). Zona: WIB/WITA/WIT, UTC/GMT, nama kota, dan daftar tetap singkatan (EST, PST, JST, AEST, IST, …) yang berarti jam kota acuannya saat itu, berlabel offset: "New York (UTC−4)". |
 | Clipboard history | Ketik "clip" atau ⇧⌥C, lalu ⏎ untuk paste. Isi password manager tidak disimpan. **Gambar** ikut tercatat (PNG di `Clipboard Images/`, maks. 20 MB / 50 megapiksel). Preview clip terpilih di kanan. ⌘P pin/unpin, ⌃X hapus (dua kali), **⌘⇧↩ paste sebagai teks polos** (tanpa format; tidak menambah clip baru). Settings › General › Clipboard History: **Keep history** (Forever … 1 day; clip yang di-pin tidak pernah dihapus; mempersingkat meminta konfirmasi dengan jumlah clip) dan **Clear History…** (dua kali tekan). |
@@ -361,6 +362,16 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
 - **Rilis v1.3.0 (16 Des 2026):** DMG dari `0be80f0` (tag `v1.3.0`, annotated), SHA-256 `d8be574e25b4ea06f6b686a57081c41df309ed0ded3d32593bc26917ff89043a`. `gitleaks` pada commit baru dan folder kerja: tidak ada kebocoran. Sebelum terbit, app dari DMG dijalankan di samping PACE asli dengan folder uji: island, panel detail, dan menutup bekerja seperti build debug. Setelah terbit: `releases/latest` mengembalikan `v1.3.0` (bukan draft/pre-release), DMG yang diunduh dari GitHub lolos `shasum -c` dan identik dengan file lokal.
 - **Install pertama dengan app dan data asli berhasil (16 Des 01.22):** v1.2.0 di `/Applications` menemukan 1.3.0, Pace mengklik Install, dan PACE terpasang serta terbuka lagi dalam sekitar 4 detik (log: "installing 1.3.0" → "installed 1.3.0; reopening"), dengan sertifikat PACE Launcher Signing dan build `20261216011757`. Setelah Pace menyalakan Settings › Claude Usage, `claude-status.sh` tertulis di folder data asli. Status line yang sudah digabung lalu mengisi `claude-usage.json`, dan notch menampilkan angka asli (32% / 43%).
 - **Catatan:** setelah update, `settings.json` asli berisi `showMenuBarIcon: false` (ditulis 01.23.27 saat Settings dipakai), jadi ikon P tidak tampil. Kode tidak pernah mengubah setelan ini sendiri; ditanyakan ke Pace.
+
+## Tahap 29: panel kosong menampilkan app (17 Des 2026)
+- **Permintaan Pace:** saat PACE muncul, tampilkan app yang sedang dibuka atau yang sering dibuka. Keputusan desain dari Claude (disetujui lewat rencana): `docs/superpowers/specs/2026-12-17-tahap-29-design.md`.
+- **Cara kerja:** query kosong di root → `LauncherSearch.homeResults`. `AppActivationTracker` (di memori, tidak disimpan) mencatat kapan tiap app terakhir aktif sejak PACE berjalan, lewat `NSWorkspace.didActivateApplicationNotification`. Urutan ditentukan di Core (`RunningAppOrder.sorted`): terakhir aktif lebih dulu, app depan (`targetApp`) paling bawah, app yang belum pernah terlihat aktif menyusul berdasarkan frecency lalu nama. `HomeSections.frequent` membuang app yang sudah ada di Running.
+- **Baris Running** memakai id `running:<bundleID>` dan mencatat pemakaian sebagai `app:<bundleID>`, jadi frecency yang sama dengan hasil pencarian ikut naik. Membuka app memakai `AppLauncher.open` (entri indeks kalau ada).
+- **Judul bagian:** `LauncherResult.section`; `ResultList` menggambar judul di atas baris pertama tiap bagian, dalam satu `VStack` dengan id baris supaya ↑ ke baris pertama ikut menampilkan judulnya.
+- **`make test`: 432 tes lulus** (424 + 8 `RunningAppOrderTests`/`HomeSectionsTests`).
+- **Sudah diuji dengan screenshot** (salinan uji, folder data uji): Running tampil dengan Calculator di atas dan TextEdit (app depan) di bawah; ⏎ membawa Calculator ke depan, panel tertutup, `usage` berisi `app:com.apple.calculator|1`; saat Calculator berjalan ia tidak muncul dua kali; setelah ditutup ia pindah ke Frequently Used; mengetik `calc` menampilkan hasil seperti sebelumnya tanpa judul bagian.
+- **Belum diuji:** daftar yang cukup panjang untuk di-scroll (di Mac uji hanya 6 app berjalan), VoiceOver.
+- **Batasan:** urutan "terakhir aktif" mulai dari nol setiap PACE dibuka ulang; sebelum itu urutannya mengikuti frecency.
 
 ## Rencana rilis publik (keputusan Pace, 10 Nov 2026, 23:00–23:12)
 - **Publik, tanpa Apple Developer Program**: tidak dinotarisasi; pengguna membuka lewat System Settings › Privacy & Security › Open Anyway. Ditandatangani dengan sertifikat **self-signed** (identitas tetap antar versi supaya izin pengguna bertahan setelah update), bukan sertifikat Apple Development.

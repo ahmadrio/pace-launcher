@@ -27,7 +27,7 @@
 ## Features
 Press **⌥Space** anywhere. The app you were using stays in front, so pasting and window commands act on it.
 
-- **Search and open apps** with fuzzy matching (`vsc` finds Visual Studio Code). Results learn from what you use. `reindex` finds newly installed apps right away.
+- **Search and open apps** with fuzzy matching (`vsc` finds Visual Studio Code). Results learn from what you use. `reindex` finds newly installed apps right away. Before you type, the panel lists the apps that are running (the one you used last first) and the items you use most.
 - **Calculator**: arithmetic, units (`10 km to mi`, `100 f in c`), currencies (`100 usd to idr`), number shorthands (`1jt + 500rb`, `10k usd`), and dates and time zones (`time in tokyo`, `days until 17 aug`, `5pm in london`). ⏎ copies the result.
 - **Clipboard history** (⇧⌥C or `clip`): text, rich text, files and images. Search, pin, paste as plain text, and choose how long history is kept. Copies marked as concealed by password managers are skipped.
 - **Snippets** with `{date}`, `{time}` and `{clipboard}` placeholders. Paste them from the launcher, or type a keyword like `;addr` in any app to expand it.

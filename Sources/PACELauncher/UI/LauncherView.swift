@@ -68,6 +68,12 @@ private struct ResultList: View {
         }
     }
 
+    /// The row's section, when it starts a new one.
+    private func heading(at index: Int) -> String? {
+        guard let section = model.results[index].section else { return nil }
+        return index > 0 && model.results[index - 1].section == section ? nil : section
+    }
+
     var body: some View {
         if model.results.isEmpty {
             VStack(spacing: 8) {
@@ -83,17 +89,29 @@ private struct ResultList: View {
                 ScrollView {
                     LazyVStack(spacing: 2) {
                         ForEach(Array(model.results.enumerated()), id: \.element.id) { index, result in
-                            ResultRow(result: result, isSelected: index == model.selectedIndex)
-                                .id(result.id)
-                                .contentShape(.rect)
-                                .onTapGesture {
-                                    model.select(index: index)
-                                    // The second click of a double-click is not a
-                                    // second press: it must not confirm Empty Trash,
-                                    // Restart, Shut Down or Log Out.
-                                    guard (NSApp.currentEvent?.clickCount ?? 1) <= 1 else { return }
-                                    model.performSelected()
+                            // Heading and row scroll as one, so moving back up to
+                            // the first row of a section shows its heading too.
+                            VStack(spacing: 2) {
+                                if let section = heading(at: index) {
+                                    Text(section)
+                                        .font(.system(size: 12, weight: .medium))
+                                        .foregroundStyle(.secondary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.horizontal, 10)
+                                        .padding(.top, index == 0 ? 2 : 10)
                                 }
+                                ResultRow(result: result, isSelected: index == model.selectedIndex)
+                                    .contentShape(.rect)
+                                    .onTapGesture {
+                                        model.select(index: index)
+                                        // The second click of a double-click is not a
+                                        // second press: it must not confirm Empty Trash,
+                                        // Restart, Shut Down or Log Out.
+                                        guard (NSApp.currentEvent?.clickCount ?? 1) <= 1 else { return }
+                                        model.performSelected()
+                                    }
+                            }
+                            .id(result.id)
                         }
                     }
                     .padding(8)

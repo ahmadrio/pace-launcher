@@ -325,6 +325,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        let activations = AppActivationTracker()
+        search.runningApps = { activations.runningApps() }
+        search.lastActive = { activations.lastActive }
+        search.frontmostKey = { [weak panelController] in
+            panelController?.targetApp.flatMap { $0.bundleIdentifier ?? $0.bundleURL?.path }
+        }
         model.search = { query in search.results(for: query) }
         model.handlers[.clipboard] = LauncherModel.ModeHandler(
             results: { query in await clipboard?.results(for: query) ?? [] },

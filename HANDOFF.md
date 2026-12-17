@@ -104,7 +104,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
   - Desain: `docs/superpowers/specs/2026-12-14-tahap-27-design.md`
   - Ledger: `docs/superpowers/plans/2026-12-14-tahap-27-ledger.md`
 - **Tahap 28** (usage Claude di notch) selesai, di-merge ke `main` (16 Des 2026, disetujui Pace: "iya, commit dan merge ke main"), dan dirilis sebagai **v1.3.0** (16 Des 2026, Pace memilih "Rilis v1.3.0"): https://github.com/ahmadrio/pace-launcher/releases/tag/v1.3.0. Rincian di bagian Tahap 28.
-- **Tahap 29** (app yang berjalan dan yang sering dipakai saat panel kosong) selesai di branch `tahap-29-home` (17 Des 2026), **belum di-merge**. Rincian di bagian Tahap 29.
+- **Tahap 29** (app yang berjalan dan yang sering dipakai saat panel kosong) selesai dan sudah di-merge ke `main` (17 Des 2026, disetujui Pace: "iya, merge ke main"); belum di-push/dirilis. Mac Pace masih menjalankan v1.3.0, jadi fitur ini baru terlihat setelah rilis berikutnya. Rincian di bagian Tahap 29.
 
 | Fitur | Cara pakai |
 |---|---|

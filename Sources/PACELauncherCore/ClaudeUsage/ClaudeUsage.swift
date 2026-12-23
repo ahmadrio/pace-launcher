@@ -17,11 +17,15 @@ public struct ClaudeLimit: Equatable, Sendable {
     public let percent: Double
     /// nil while the limit has not started counting.
     public let resetsAt: Date?
+    /// When the limit reset, if nothing was reported since. The use is then
+    /// unknown: claude.ai counts too, and PACE only hears from Claude Code.
+    public let endedAt: Date?
 
-    public init(kind: Kind, percent: Double, resetsAt: Date?) {
+    public init(kind: Kind, percent: Double, resetsAt: Date?, endedAt: Date? = nil) {
         self.kind = kind
         self.percent = min(max(percent, 0), 100)
         self.resetsAt = resetsAt
+        self.endedAt = endedAt
     }
 
     public var title: String {
@@ -31,8 +35,8 @@ public struct ClaudeLimit: Equatable, Sendable {
         }
     }
 
-    /// Rounded down, so 99.6% never reads as 100%.
-    public var percentText: String { "\(Int(percent))%" }
+    /// Rounded down, so 99.6% never reads as 100%; "–" while unknown.
+    public var percentText: String { endedAt == nil ? "\(Int(percent))%" : "–" }
 
     public var level: Level {
         switch percent {
@@ -43,10 +47,10 @@ public struct ClaudeLimit: Equatable, Sendable {
         }
     }
 
-    /// Empty again once the reset time has passed.
+    /// Unknown once the reset time has passed, until the next report.
     public func current(at now: Date) -> ClaudeLimit {
         guard let resetsAt, resetsAt <= now else { return self }
-        return ClaudeLimit(kind: kind, percent: 0, resetsAt: nil)
+        return ClaudeLimit(kind: kind, percent: 0, resetsAt: nil, endedAt: resetsAt)
     }
 
     /// When the limit runs out if use goes on at its average pace so far.

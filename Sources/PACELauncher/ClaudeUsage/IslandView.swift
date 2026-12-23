@@ -106,7 +106,7 @@ private struct IslandWings: View {
                 .padding(.trailing, IslandModel.ear)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Claude usage: session \(usage?.session?.percentText ?? "unknown"), week \(usage?.week?.percentText ?? "unknown")")
+        .accessibilityLabel("Claude usage: session \(usage?.session?.spokenPercent ?? "unknown"), week \(usage?.week?.spokenPercent ?? "unknown")")
     }
 
     @ViewBuilder private func side(_ wing: ClaudeUsageSettings.Wing?) -> some View {
@@ -161,6 +161,11 @@ private struct IslandDetails: View {
                 ForEach(usage.limits, id: \.kind) { limit in
                     LimitRow(limit: limit, now: now)
                 }
+                if usage.limits.contains(where: { $0.endedAt != nil }) {
+                    Text("New numbers appear after Claude’s next answer in a terminal.")
+                        .font(.system(size: 11))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 HStack {
                     Text("From Claude Code, \(ClaudeUsageTime.ago(usage.savedAt, now: now))")
                     Spacer()
@@ -198,6 +203,7 @@ private struct LimitRow: View {
                     .font(.system(size: limit.kind == .session ? 22 : 15, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(limit.level.color)
+                    .accessibilityLabel(limit.spokenPercent)
             }
             Capsule()
                 .fill(.white.opacity(0.16))
@@ -222,6 +228,7 @@ private struct LimitRow: View {
     }
 
     private var caption: String {
+        if let endedAt = limit.endedAt { return "Reset at \(moment(endedAt)), no report since" }
         guard let resetsAt = limit.resetsAt else { return "Starts with your next message" }
         return "Resets in \(ClaudeUsageTime.short(resetsAt.timeIntervalSince(now))) (\(moment(resetsAt)))"
     }
@@ -232,6 +239,11 @@ private struct LimitRow: View {
             ? date.formatted(date: .omitted, time: .shortened)
             : date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
     }
+}
+
+private extension ClaudeLimit {
+    /// VoiceOver would skip or misread the dash.
+    var spokenPercent: String { endedAt == nil ? percentText : "unknown" }
 }
 
 private extension ClaudeLimit.Level {

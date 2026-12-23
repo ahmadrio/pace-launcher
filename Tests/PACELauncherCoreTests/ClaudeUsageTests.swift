@@ -42,9 +42,37 @@ struct ClaudeUsageTests {
         #expect(usage(limit(50), limit(10, .week)).merging(usage(limit(60))).week == limit(10, .week))
     }
 
-    @Test func `is empty again after the reset`() {
-        #expect(limit(80).current(at: now.addingTimeInterval(3 * hour)).percent == 0)
-        #expect(limit(80).current(at: now).percent == 80)
+    @Test func `is unknown after the reset, until the next report`() {
+        let later = now.addingTimeInterval(3 * hour)
+        let ended = limit(80).current(at: later)
+        // Use on claude.ai may have started already, so it does not claim 0%.
+        #expect(ended.percentText == "–")
+        #expect(ended.endedAt == now.addingTimeInterval(2 * hour))
+        #expect(ended.percent == 0 && ended.resetsAt == nil && ended.level == .normal)
+        #expect(ended.current(at: later.addingTimeInterval(hour)) == ended)
+        #expect(limit(80).current(at: now) == limit(80))
+        // Claude Code itself can report 0%.
+        #expect(limit(0, resetsIn: nil).current(at: later).percentText == "0%")
+        #expect(limit(0, resetsIn: nil).endedAt == nil)
+    }
+
+    @Test func `only a newer report replaces an unknown limit`() {
+        let later = now.addingTimeInterval(3 * hour)
+        let ended = usage(limit(80), limit(10, .week, resetsIn: 50 * hour)).current(at: later)
+        #expect(ended.session?.percentText == "–")
+        #expect(ended.week?.percentText == "10%")
+        #expect(ended.merging(usage(limit(2, resetsIn: 7 * hour))).current(at: later).session?.percentText == "2%")
+        // An idle session repeats the old report.
+        #expect(ended.merging(usage(limit(80))).current(at: later) == ended)
+        // A report without the session leaves it unknown.
+        #expect(ended.merging(usage(nil, limit(11, .week, resetsIn: 50 * hour))).session?.percentText == "–")
+    }
+
+    @Test func `announces the reset once, not again with the next report`() {
+        let later = now.addingTimeInterval(3 * hour)
+        let ended = usage(limit(95)).current(at: later)
+        #expect(ClaudeUsageAlert.between(usage(limit(95)), ended) == .sessionReset)
+        #expect(ClaudeUsageAlert.between(ended, usage(limit(2, resetsIn: 7 * hour))) == nil)
     }
 
     @Test func `predicts when a limit runs out`() {

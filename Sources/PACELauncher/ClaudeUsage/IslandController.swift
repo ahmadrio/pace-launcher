@@ -42,7 +42,9 @@ final class IslandModel {
         }
     }
 
-    var expandedWidth: CGFloat { max(380, notchWidth + 190) }
+    /// Each side of the notch fits the title: 28 pt padding, 80 pt of text
+    /// and a gap. The notch hides what is behind it, but screenshots don't.
+    var expandedWidth: CGFloat { max(380, notchWidth + 2 * 120) }
     var isInvisible: Bool { mode == .compact && style == .hidden }
 
     var size: CGSize {

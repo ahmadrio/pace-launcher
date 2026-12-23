@@ -105,7 +105,7 @@ Launcher macOS gratis ala Raycast, termasuk fitur yang di Raycast hanya ada di p
   - Ledger: `docs/superpowers/plans/2026-12-14-tahap-27-ledger.md`
 - **Tahap 28** (usage Claude di notch) selesai, di-merge ke `main` (16 Des 2026, disetujui Pace: "iya, commit dan merge ke main"), dan dirilis sebagai **v1.3.0** (16 Des 2026, Pace memilih "Rilis v1.3.0"): https://github.com/ahmadrio/pace-launcher/releases/tag/v1.3.0. Rincian di bagian Tahap 28.
 - **Tahap 29** (app yang berjalan dan yang sering dipakai saat panel kosong) selesai, di-merge ke `main` (17 Des 2026, disetujui Pace: "iya, merge ke main"), dan dirilis sebagai **v1.4.0** (17 Des 2026, disetujui Pace: "iya, push dan rilis v1.4.0"): https://github.com/ahmadrio/pace-launcher/releases/tag/v1.4.0. Mac Pace masih menjalankan v1.3.0 sampai Install diklik. Rincian di bagian Tahap 29.
-- **Tahap 30** (usage tidak menebak 0% setelah reset) selesai dan di-merge ke `main` (23 Des 2026, disetujui Pace: "iya, commit dan merge ke main"), belum di-push dan belum dirilis. Rincian di bagian Tahap 30.
+- **Tahap 30** (usage tidak menebak 0% setelah reset) selesai dan di-merge ke `main` (23 Des 2026, disetujui Pace: "iya, commit dan merge ke main"), dan dirilis sebagai **v1.4.1** (23 Des 2026, disetujui Pace): https://github.com/ahmadrio/pace-launcher/releases/tag/v1.4.1. Mac Pace masih menjalankan v1.4.0 sampai Install diklik. Rincian di bagian Tahap 30.
 
 | Fitur | Cara pakai |
 |---|---|
@@ -383,6 +383,7 @@ make signing-identity   # sekali saja: buat sertifikat "PACE Launcher Signing" (
 - **Judul "Claude usage" terpotong (dilaporkan Pace):** 13 pt terakhirnya tertutup notch fisik (220 pt di Mac Pace), karena panel hanya menyisakan 95 pt di tiap sisi. `expandedWidth` sekarang notch + 240 pt. **Jebakan:** screenshot tidak merekam notch, jadi teks di baris atas harus dibandingkan dengan `auxiliaryTopLeftArea`/`auxiliaryTopRightArea`.
 - **`make test`: 434 tes lulus** (432 + 2; satu tes lama diganti).
 - **Sudah diuji dengan screenshot** (salinan uji, folder data uji): kedua limit lewat reset, hanya sesi yang lewat, laporan baru menggantikan "–", dan 0% yang dilaporkan. **Belum diuji:** VoiceOver.
+- **Rilis v1.4.1 (23 Des 2026):** DMG dari `5f1e3ce` (tag `v1.4.1`, annotated), SHA-256 `649d5d9bde056d97d4e0d25b3a24a34312c30ea2967cbc3cdfa8df1592d36af5`. `gitleaks` pada 2 commit baru: tidak ada kebocoran. Sebelum terbit, app dari DMG dijalankan dengan folder uji: panel detail sama seperti build debug. Setelah terbit: `releases/latest` = `v1.4.1` (bukan draft/pre-release); DMG yang diunduh dari GitHub lolos `shasum -c` dan identik dengan file lokal.
 
 ## Rencana rilis publik (keputusan Pace, 10 Nov 2026, 23:00–23:12)
 - **Publik, tanpa Apple Developer Program**: tidak dinotarisasi; pengguna membuka lewat System Settings › Privacy & Security › Open Anyway. Ditandatangani dengan sertifikat **self-signed** (identitas tetap antar versi supaya izin pengguna bertahan setelah update), bukan sertifikat Apple Development.

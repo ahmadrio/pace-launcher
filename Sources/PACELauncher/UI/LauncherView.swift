@@ -3,52 +3,61 @@ import SwiftUI
 
 struct LauncherView: View {
     let model: LauncherModel
-    @Environment(ThemeController.self) private var theme
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(.secondary)
-                if model.mode != .root {
-                    Text(model.mode.title)
-                        .font(.system(size: 12, weight: .medium))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(theme.accentColor.opacity(0.25), in: .capsule)
-                }
-                SearchField(model: model, placeholder: model.mode.placeholder)
-            }
-            .padding(.horizontal, 20)
-            .frame(height: 60)
-
-            Divider().opacity(0.5)
-
-            if let content = model.customContent[model.mode] {
-                content()
-            } else if let preview = model.handlers[model.mode]?.preview, !model.results.isEmpty {
-                HStack(spacing: 0) {
-                    ResultList(model: model)
-                        .frame(width: 320)
-                    Divider().opacity(0.5)
-                    Group {
-                        if let selected = model.selected, let view = preview(selected) {
-                            view
-                        } else {
-                            Color.clear
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-            } else {
-                ResultList(model: model)
-            }
-
-            Divider().opacity(0.5)
-
+            SearchBar(model: model)
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             Footer(model: model)
         }
+    }
+
+    @ViewBuilder private var content: some View {
+        if let content = model.customContent[model.mode] {
+            content()
+        } else if let preview = model.handlers[model.mode]?.preview, !model.results.isEmpty {
+            HStack(spacing: 0) {
+                ResultList(model: model)
+                    .frame(width: 320)
+                Group {
+                    if let selected = model.selected, let view = preview(selected) {
+                        view
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.quinary, in: .rect(cornerRadius: Surface.cardRadius))
+                .clipShape(.rect(cornerRadius: Surface.cardRadius))
+                .padding(.trailing, Surface.inset)
+            }
+        } else {
+            ResultList(model: model)
+        }
+    }
+}
+
+private struct SearchBar: View {
+    let model: LauncherModel
+    @Environment(ThemeController.self) private var theme
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(.secondary)
+            if model.mode != .root {
+                Text(model.mode.title)
+                    .font(.system(size: 12, weight: .medium))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(theme.accentColor.opacity(0.3), in: .capsule)
+            }
+            SearchField(model: model, placeholder: model.mode.placeholder)
+        }
+        .padding(.horizontal, 22)
+        .frame(height: 62)
     }
 }
 
@@ -98,7 +107,7 @@ private struct ResultList: View {
                                         .foregroundStyle(.secondary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .padding(.horizontal, 10)
-                                        .padding(.top, index == 0 ? 2 : 10)
+                                        .padding(.top, index == 0 ? 0 : 10)
                                 }
                                 ResultRow(result: result, isSelected: index == model.selectedIndex)
                                     .contentShape(.rect)
@@ -114,9 +123,10 @@ private struct ResultList: View {
                             .id(result.id)
                         }
                     }
-                    .padding(8)
+                    .padding(.horizontal, Surface.inset)
                 }
                 .scrollIndicators(.never)
+                .fadingScrollEdges()
                 .onChange(of: model.selectedIndex) { _, index in
                     guard model.results.indices.contains(index) else { return }
                     proxy.scrollTo(model.results[index].id)
@@ -138,7 +148,7 @@ private struct Footer: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             } else {
-                Text(model.mode.title).foregroundStyle(.tertiary)
+                Text(model.mode.title).foregroundStyle(.secondary)
             }
             Spacer()
             if let submitTitle = model.submitTitle, !submitTitle.isEmpty {
@@ -154,8 +164,8 @@ private struct Footer: View {
             KeyHint(key: "esc", label: model.mode == .root ? "Close" : "Back")
         }
         .font(.system(size: 12))
-        .padding(.horizontal, 16)
-        .frame(height: 36)
+        .padding(.horizontal, 20)
+        .frame(height: 40)
     }
 }
 
@@ -166,11 +176,7 @@ private struct KeyHint: View {
     var body: some View {
         HStack(spacing: 6) {
             Text(label).foregroundStyle(.secondary).lineLimit(1)
-            Text(key)
-                .font(.system(size: 11, weight: .medium))
-                .padding(.horizontal, 5)
-                .padding(.vertical, 1)
-                .background(.quaternary, in: .rect(cornerRadius: 4))
+            Keycap(key: key)
         }
         .fixedSize()
     }

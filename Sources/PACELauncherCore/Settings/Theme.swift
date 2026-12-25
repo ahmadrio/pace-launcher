@@ -61,7 +61,7 @@ public struct ThemeSettings: Codable, Sendable, Equatable {
     public init(preset: ThemePreset = .standard) {
         self.preset = .standard
         accent = nil
-        glassTint = 0.6
+        glassTint = Self.values(for: .standard).glassTint
         appearance = .system
         apply(preset)
     }
@@ -95,15 +95,28 @@ public struct ThemeSettings: Codable, Sendable, Equatable {
 
     private static func values(for preset: ThemePreset) -> (accent: RGB?, glassTint: Double, appearance: AppearanceMode) {
         switch preset {
-        case .standard, .custom: (nil, 0.6, .system)
-        case .midnight: (RGB(hex: "#5E8BFF"), 0.8, .dark)
-        case .paper: (RGB(hex: "#B5652E"), 0.75, .light)
-        case .sunset: (RGB(hex: "#FF6B4A"), 0.5, .system)
-        case .graphite: (RGB(hex: "#8E8E93"), 0.85, .system)
+        case .standard, .custom: (nil, 0.4, .system)
+        case .midnight: (RGB(hex: "#5E8BFF"), 0.5, .dark)
+        case .paper: (RGB(hex: "#B5652E"), 0.5, .light)
+        case .sunset: (RGB(hex: "#FF6B4A"), 0.3, .system)
+        case .graphite: (RGB(hex: "#8E8E93"), 0.55, .system)
         }
     }
 
-    // Tolerant decoding: missing keys fall back to the preset's values.
+    /// The presets' densities up to v1.4.1, before the Liquid Glass redesign.
+    private static func oldGlassTint(for preset: ThemePreset) -> Double? {
+        switch preset {
+        case .standard: 0.6
+        case .midnight: 0.8
+        case .paper: 0.75
+        case .sunset: 0.5
+        case .graphite: 0.85
+        case .custom: nil
+        }
+    }
+
+    // Tolerant decoding: missing keys fall back to the preset's values, and
+    // a preset saved with its old density moves to the new one.
     private enum CodingKeys: String, CodingKey { case preset, accent, glassTint, appearance }
 
     public init(from decoder: any Decoder) throws {
@@ -111,7 +124,9 @@ public struct ThemeSettings: Codable, Sendable, Equatable {
         let preset = (try? container.decodeIfPresent(ThemePreset.self, forKey: .preset)) ?? .standard
         self.init(preset: preset)
         if let accent = try? container.decodeIfPresent(RGB.self, forKey: .accent) { self.accent = accent }
-        if let tint = try? container.decodeIfPresent(Double.self, forKey: .glassTint) { glassTint = min(max(tint, 0), 0.9) }
+        if let tint = try? container.decodeIfPresent(Double.self, forKey: .glassTint), tint != Self.oldGlassTint(for: preset) {
+            glassTint = min(max(tint, 0), 0.9)
+        }
         if let mode = try? container.decodeIfPresent(AppearanceMode.self, forKey: .appearance) { appearance = mode }
     }
 }

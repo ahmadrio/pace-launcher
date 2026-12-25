@@ -67,49 +67,43 @@ struct QuicklinksSettings: View {
     let editor: QuicklinkEditor
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Use {query} where the text you type should go. Type the keyword, a space and your text in the launcher.")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
+        Section {
             if settings.data.quicklinks.isEmpty {
                 Text("No quicklinks yet.")
                     .foregroundStyle(.secondary)
             }
             ForEach(settings.data.quicklinks) { link in
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
-                            Text(link.name)
-                            if let keyword = link.keyword {
-                                Text(keyword)
-                                    .font(.system(size: 11, design: .monospaced))
-                                    .padding(.horizontal, 5)
-                                    .padding(.vertical, 1)
-                                    .background(.quaternary, in: .rect(cornerRadius: 4))
-                            }
-                        }
-                        Text(link.url)
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
-                    Spacer()
+                LabeledContent {
                     Button("Edit") { editor.edit(link) }
                         .accessibilityIdentifier("quicklink-edit-" + link.id.uuidString)
                     Button("Delete") { editor.delete(link) }
                         .accessibilityIdentifier("quicklink-delete-" + link.id.uuidString)
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(link.name)
+                        if let keyword = link.keyword {
+                            Keycap(key: keyword, design: .monospaced)
+                        }
+                    }
+                    Text(link.url)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
             }
-
-            if editor.draft != nil {
-                form
-            } else {
-                Button("Add Quicklink") { editor.startAdding() }
-                    .accessibilityIdentifier("quicklink-add")
+            if editor.draft == nil {
+                HStack {
+                    Spacer()
+                    Button("Add Quicklink") { editor.startAdding() }
+                        .accessibilityIdentifier("quicklink-add")
+                }
             }
+        } footer: {
+            Text("Use {query} where the text you type should go. Type the keyword, a space and your text in the launcher.")
+                .sectionFooter()
+        }
+
+        if editor.draft != nil {
+            form
         }
     }
 
@@ -125,15 +119,12 @@ struct QuicklinksSettings: View {
     }
 
     private var form: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Divider()
-            Text(settings.data.quicklinks.contains { $0.id == editor.draft?.id } ? "Edit Quicklink" : "New Quicklink")
-                .font(.headline)
+        Section(settings.data.quicklinks.contains { $0.id == editor.draft?.id } ? "Edit Quicklink" : "New Quicklink") {
             TextField("Name", text: Binding(get: { editor.draft?.name ?? "" }, set: { editor.draft?.name = $0 }))
                 .accessibilityIdentifier("quicklink-name")
             TextField("Keyword (optional)", text: Binding(get: { editor.keywordText }, set: { editor.keywordText = $0 }))
                 .accessibilityIdentifier("quicklink-keyword")
-            TextField("URL, such as https://example.com/search?q={query}", text: Binding(get: { editor.draft?.url ?? "" }, set: { editor.draft?.url = $0 }))
+            TextField("URL", text: Binding(get: { editor.draft?.url ?? "" }, set: { editor.draft?.url = $0 }), prompt: Text(verbatim: "https://example.com/search?q={query}"))
                 .accessibilityIdentifier("quicklink-url")
             Picker("Open with", selection: Binding(get: { editor.draft?.browser ?? "" }, set: { editor.draft?.browser = $0.isEmpty ? nil : $0 })) {
                 Text("Default browser").tag("")
@@ -150,6 +141,7 @@ struct QuicklinksSettings: View {
                     .foregroundStyle(.red)
             }
             HStack {
+                Spacer()
                 Button("Cancel") { editor.cancel() }
                 Button("Save") { editor.save() }
                     .keyboardShortcut(.defaultAction)

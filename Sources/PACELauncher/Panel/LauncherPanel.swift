@@ -20,7 +20,8 @@ final class LauncherPanel: NSPanel {
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .transient, .ignoresCycle]
         isOpaque = false
         backgroundColor = .clear
-        hasShadow = true
+        // The glass draws its own shadow (see PanelController).
+        hasShadow = false
         isMovableByWindowBackground = false
         animationBehavior = .utilityWindow
         isReleasedWhenClosed = false

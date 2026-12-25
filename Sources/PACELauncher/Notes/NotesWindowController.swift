@@ -62,8 +62,7 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
             defer: false
         )
         panel.title = "PACE Notes"
-        panel.titleVisibility = .hidden
-        panel.titlebarAppearsTransparent = true
+        panel.toolbarStyle = .unifiedCompact
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.hidesOnDeactivate = false
@@ -72,10 +71,15 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
         panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         panel.minSize = NSSize(width: 300, height: 240)
         panel.delegate = self
-        panel.contentView = NSHostingView(rootView: ThemedRoot(theme: theme, content: NotesView(model: model) { [weak self] textView in
+        // A hosting controller hands SwiftUI's title and toolbar to the window.
+        let hosting = NSHostingController(rootView: ThemedRoot(theme: theme, content: NotesView(model: model) { [weak self] textView in
             self?.textView = textView
             Task { self?.focusText() }
         }))
+        hosting.sceneBridgingOptions = [.title, .toolbars]
+        hosting.sizingOptions = []
+        panel.contentViewController = hosting
+        panel.setContentSize(NSSize(width: 420, height: 520))
         theme.register(panel)
         if !panel.setFrameUsingName("PACENotesWindow") {
             panel.center()

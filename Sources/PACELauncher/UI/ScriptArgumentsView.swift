@@ -70,10 +70,11 @@ struct ScriptArgumentsView: View {
                 }
                 Text("Tab moves between fields · ↩ runs · esc goes back")
                     .font(.system(size: 11))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
-        .padding(20)
+        .padding(.horizontal, 22)
+        .padding(.top, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // A moment later: when the form first appears its fields are not in
         // the window yet, and the search field keeps the keyboard. What was

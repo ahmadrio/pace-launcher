@@ -54,43 +54,36 @@ struct SettingsView: View {
     let claudeUsage: ClaudeUsageMonitor
 
     var body: some View {
-        HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 2) {
+        NavigationSplitView {
+            List(selection: Binding(
+                get: { model.section },
+                // A click below the last row clears the selection: stay put.
+                set: { if let section = $0 { model.section = section } }
+            )) {
                 ForEach(SettingsSection.allCases) { section in
-                    Button {
-                        model.section = section
-                    } label: {
-                        Label(section.title, systemImage: section.symbol)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(model.section == section ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 6))
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
+                    Label(section.title, systemImage: section.symbol).tag(section)
                 }
-                Spacer()
+            }
+            .toolbar(removing: .sidebarToggle)
+            .safeAreaInset(edge: .bottom) {
                 if AppPaths.isUsingTestFolders {
                     Label("Test data folders in use", systemImage: "exclamationmark.triangle")
                         .font(.system(size: 11))
                         .foregroundStyle(.orange)
+                        .padding(12)
                 }
             }
-            .padding(12)
-            .frame(width: 180)
-
-            Divider()
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(model.section.title).font(.title2.bold())
-                    detail
-                }
-                .padding(24)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            .navigationSplitViewColumnWidth(min: 200, ideal: 200, max: 260)
+        } detail: {
+            Form { detail }
+                .formStyle(.grouped)
+                // Each section starts at its top.
+                .id(model.section)
+                .navigationTitle(model.section.title)
         }
-        .frame(minWidth: 640, minHeight: 440)
+        .frame(minWidth: 680, minHeight: 460)
+        // Leaving Shortcuts ends a pending recording.
+        .onChange(of: model.section) { shortcuts.stop() }
     }
 
     @ViewBuilder private var detail: some View {
@@ -123,22 +116,18 @@ private struct GeneralSettings: View {
 
     var body: some View {
         @Bindable var settings = settings
-        VStack(alignment: .leading, spacing: 14) {
-            Toggle("Show menu bar icon", isOn: $settings.data.showMenuBarIcon)
-            Text("When hidden, use the launcher commands “Toggle Menu Bar Icon”, “Settings” and “Quit PACE Launcher”.")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-
+        Section {
+            Toggle(isOn: $settings.data.showMenuBarIcon) {
+                Text("Show menu bar icon")
+                Text("When hidden, use the launcher commands “Toggle Menu Bar Icon”, “Settings” and “Quit PACE Launcher”.")
+            }
             if LoginItem.isInstalled {
                 Toggle("Launch at login", isOn: Binding(
                     get: { LoginItem.isEnabled },
                     set: { LoginItem.setEnabled($0) }
                 ))
             }
-
-            HStack {
-                Text("Accessibility")
-                Spacer()
+            LabeledContent("Accessibility") {
                 Text(AccessibilityPermission.isGranted ? "Granted" : "Not granted")
                     .foregroundStyle(AccessibilityPermission.isGranted ? .green : .orange)
                 if !AccessibilityPermission.isGranted {
@@ -148,68 +137,58 @@ private struct GeneralSettings: View {
                     }
                 }
             }
+        }
 
-            Divider()
+        UpdateSettings(settings: settings, updates: updates, notifier: notifier)
 
-            UpdateSettings(settings: settings, updates: updates, notifier: notifier)
-
-            Divider()
-
-            Text("Clipboard History").font(.headline)
-            Picker("Keep history", selection: Binding(
+        Section("Clipboard History") {
+            Picker(selection: Binding(
                 get: { settings.data.clipboardRetention },
                 set: { clipboard.choose($0) }
             )) {
                 ForEach(ClipboardRetention.allCases, id: \.self) { retention in
                     Text(retention.title).tag(retention)
                 }
+            } label: {
+                Text("Keep history")
+                Text("Older clips are removed every hour. Pinned clips are always kept.")
             }
-            .frame(maxWidth: 260)
-            Text("Older clips are removed every hour. Pinned clips are always kept.")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-                .alert(
-                    clipboard.pendingRetention.map { $0.count == 1 ? "Delete 1 clip?" : "Delete \($0.count) clips?" } ?? "",
-                    isPresented: Binding(
-                        get: { clipboard.pendingRetention != nil },
-                        set: { if !$0 { clipboard.cancelRetention() } }
-                    ),
-                    presenting: clipboard.pendingRetention
-                ) { pending in
-                    Button("Delete", role: .destructive) { clipboard.confirmRetention(pending) }
-                    Button("Cancel", role: .cancel) { clipboard.cancelRetention() }
-                } message: { pending in
-                    Text("Unpinned clips not used within \(pending.retention.title) are deleted now.")
-                }
+            .alert(
+                clipboard.pendingRetention.map { $0.count == 1 ? "Delete 1 clip?" : "Delete \($0.count) clips?" } ?? "",
+                isPresented: Binding(
+                    get: { clipboard.pendingRetention != nil },
+                    set: { if !$0 { clipboard.cancelRetention() } }
+                ),
+                presenting: clipboard.pendingRetention
+            ) { pending in
+                Button("Delete", role: .destructive) { clipboard.confirmRetention(pending) }
+                Button("Cancel", role: .cancel) { clipboard.cancelRetention() }
+            } message: { pending in
+                Text("Unpinned clips not used within \(pending.retention.title) are deleted now.")
+            }
             HStack {
+                if let status = clipboard.status {
+                    Text(status).foregroundStyle(.secondary)
+                }
+                Spacer()
                 Button("Clear History…") { clipboard.pressClear() }
                     .accessibilityIdentifier("clear-clipboard-history")
-                if let status = clipboard.status {
-                    Text(status)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                }
             }
+        }
 
-            Divider()
-
-            Text("Emoji").font(.headline)
-            Picker("Skin tone", selection: $settings.data.emojiSkinTone) {
+        Section("Emoji") {
+            Picker(selection: $settings.data.emojiSkinTone) {
                 ForEach(EmojiSkinTone.allCases, id: \.self) { tone in
                     Text(tone.title + (tone.modifier.map { " \($0)" } ?? "")).tag(tone)
                 }
+            } label: {
+                Text("Skin tone")
+                Text("Used for hand and person emoji. In the emoji picker, ⌘T switches it, and ⌘⇧T gives one emoji its own.")
             }
-            .frame(maxWidth: 260)
             .accessibilityIdentifier("emoji-skin-tone")
-            Text("Used for hand and person emoji. In the emoji picker, ⌘T switches it, and ⌘⇧T gives one emoji its own.")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
             let own = settings.data.ownSkinToneCount
             if own > 0 {
-                HStack {
-                    Text(own == 1 ? "1 emoji has its own skin tone" : "\(own) emoji have their own skin tone")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
+                LabeledContent(own == 1 ? "1 emoji has its own skin tone" : "\(own) emoji have their own skin tone") {
                     Button("Reset") { settings.data.emojiSkinTones = [:] }
                         .accessibilityIdentifier("reset-emoji-tones")
                 }
@@ -226,18 +205,26 @@ private struct UpdateSettings: View {
 
     var body: some View {
         @Bindable var settings = settings
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Updates").font(.headline)
-            Toggle("Check for updates automatically", isOn: $settings.data.checkForUpdates)
-                .accessibilityIdentifier("check-updates-automatically")
-            Text(UpdateChecker.explanation)
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-            HStack {
-                Text(statusLine)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                Spacer()
+        Section("Updates") {
+            if let release = updates.available {
+                LabeledContent {
+                    if updates.installer.isInstalling {
+                        ProgressView().controlSize(.small)
+                    }
+                    Button(updates.installer.canInstall ? "Install" : "Download…") { updates.installAvailable() }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(updates.installer.isInstalling)
+                        .accessibilityIdentifier("install-update")
+                } label: {
+                    Label("PACE Launcher \(release.version.description) is available", systemImage: "arrow.down.circle")
+                }
+            }
+            Toggle(isOn: $settings.data.checkForUpdates) {
+                Text("Check for updates automatically")
+                Text(UpdateChecker.explanation)
+            }
+            .accessibilityIdentifier("check-updates-automatically")
+            LabeledContent(statusLine) {
                 if updates.isChecking {
                     ProgressView().controlSize(.small)
                 }
@@ -246,20 +233,6 @@ private struct UpdateSettings: View {
                     .accessibilityIdentifier("check-updates-now")
             }
             notificationRow
-            if let release = updates.available {
-                HStack {
-                    Label("PACE Launcher \(release.version.description) is available", systemImage: "arrow.down.circle")
-                    Spacer()
-                    if updates.installer.isInstalling {
-                        ProgressView().controlSize(.small)
-                    }
-                    Button(updates.installer.canInstall ? "Install" : "Download…") { updates.installAvailable() }
-                        .disabled(updates.installer.isInstalling)
-                        .accessibilityIdentifier("install-update")
-                }
-                .padding(8)
-                .background(.quaternary, in: .rect(cornerRadius: 6))
-            }
         }
     }
 
@@ -267,11 +240,7 @@ private struct UpdateSettings: View {
     /// change that. Read again whenever PACE becomes active, for a switch
     /// flipped in System Settings.
     private var notificationRow: some View {
-        HStack {
-            Text(notificationLine)
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-            Spacer()
+        LabeledContent(notificationLine) {
             switch notifier.permission {
             case .notAsked?:
                 Button("Allow Notifications…") { Task { await notifier.requestPermission() } }
@@ -310,7 +279,7 @@ private struct AppearanceSettings: View {
     private var theme: ThemeSettings { settings.data.theme }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        Section {
             Picker("Theme", selection: Binding(
                 get: { theme.preset },
                 set: { settings.data.theme.apply($0) }
@@ -322,28 +291,6 @@ private struct AppearanceSettings: View {
                     Text(ThemePreset.custom.title).tag(ThemePreset.custom)
                 }
             }
-
-            HStack {
-                ColorPicker("Accent color", selection: Binding(
-                    get: { theme.accent.map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? .accentColor },
-                    set: { settings.data.theme.setAccent(RGB($0)) }
-                ), supportsOpacity: false)
-                if theme.accent != nil {
-                    Button("Use system accent") { settings.data.theme.setAccent(nil) }
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Glass density: \(Int(theme.glassTint * 100))%")
-                Slider(value: Binding(
-                    get: { theme.glassTint },
-                    set: { settings.data.theme.setGlassTint($0) }
-                ), in: 0...0.9)
-                Text("Lower lets more of the desktop show through the launcher.")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-            }
-
             Picker("Mode", selection: Binding(
                 get: { theme.appearance },
                 set: { settings.data.theme.setAppearance($0) }
@@ -354,6 +301,26 @@ private struct AppearanceSettings: View {
             }
             .pickerStyle(.segmented)
         }
+
+        Section {
+            LabeledContent("Accent color") {
+                if theme.accent != nil {
+                    Button("Use system accent") { settings.data.theme.setAccent(nil) }
+                }
+                ColorPicker("Accent color", selection: Binding(
+                    get: { theme.accent.map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? .accentColor },
+                    set: { settings.data.theme.setAccent(RGB($0)) }
+                ), supportsOpacity: false)
+                .labelsHidden()
+            }
+            Slider(value: Binding(
+                get: { theme.glassTint },
+                set: { settings.data.theme.setGlassTint($0) }
+            ), in: 0...0.9) {
+                Text("Glass density: \(Int((theme.glassTint * 100).rounded()))%")
+                Text("Lower lets more of the desktop show through the launcher.")
+            }
+        }
     }
 }
 
@@ -363,42 +330,41 @@ private struct ScriptsSettings: View {
     var body: some View {
         // Reading foldersVersion makes the list refresh after Add/Remove.
         let _ = scripts.foldersVersion
-        VStack(alignment: .leading, spacing: 12) {
-            Text("PACE runs any script whose header has a title (`# @pace.title` or `# @raycast.title`). Found \(scripts.scripts.count) script command(s).")
-                .foregroundStyle(.secondary)
-
-            VStack(alignment: .leading, spacing: 6) {
-                folderRow(AppPaths.scriptsDirectory, note: "Main folder (follows iCloud sync)", removable: false)
-                ForEach(scripts.extraFolders, id: \.path) { folder in
-                    folderRow(folder, note: "This Mac only", removable: true)
-                }
+        Section {
+            folderRow(AppPaths.scriptsDirectory, note: "Main folder (follows iCloud sync)", removable: false)
+            ForEach(scripts.extraFolders, id: \.path) { folder in
+                folderRow(folder, note: "This Mac only", removable: true)
             }
-
             HStack {
-                Button("Add Folder…", action: addFolder)
+                Spacer()
                 Button("Reload") { scripts.reload() }
                 Button("Open Main Folder") { scripts.openFolder() }
+                Button("Add Folder…", action: addFolder)
             }
+        } header: {
+            Text("Folders")
+        } footer: {
+            Text("PACE runs any script whose header has a title (`# @pace.title` or `# @raycast.title`). Found \(scripts.scripts.count) script command(s).")
+                .sectionFooter()
         }
     }
 
     private func folderRow(_ folder: URL, note: String, removable: Bool) -> some View {
-        HStack {
-            Image(systemName: "folder")
-            VStack(alignment: .leading, spacing: 1) {
-                Text((folder.path as NSString).abbreviatingWithTildeInPath).lineLimit(1).truncationMode(.middle)
-                Text(note).font(.system(size: 11)).foregroundStyle(.secondary)
-            }
-            Spacer()
+        LabeledContent {
             Button("Show") { NSWorkspace.shared.open(folder) }
             if removable {
                 Button("Remove") {
                     scripts.setExtraFolders(scripts.extraFolders.filter { $0 != folder })
                 }
             }
+        } label: {
+            Label {
+                Text((folder.path as NSString).abbreviatingWithTildeInPath).lineLimit(1).truncationMode(.middle)
+                Text(note)
+            } icon: {
+                Image(systemName: "folder")
+            }
         }
-        .padding(8)
-        .background(.quaternary, in: .rect(cornerRadius: 6))
     }
 
     private func addFolder() {
@@ -418,15 +384,12 @@ private struct SnippetSettings: View {
 
     var body: some View {
         @Bindable var settings = settings
-        VStack(alignment: .leading, spacing: 14) {
-            Toggle("Expand snippet keywords as I type, in any app", isOn: $settings.data.autoExpandEnabled)
-            Text("Type a snippet’s keyword (like ;addr) and it is replaced right away. Never in password fields or in PACE itself.")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-
-            HStack {
-                Text("Input Monitoring")
-                Spacer()
+        Section {
+            Toggle(isOn: $settings.data.autoExpandEnabled) {
+                Text("Expand snippet keywords as I type, in any app")
+                Text("Type a snippet’s keyword (like ;addr) and it is replaced right away. Never in password fields or in PACE itself.")
+            }
+            LabeledContent("Input Monitoring") {
                 if KeystrokeMonitor.hasPermission {
                     Text("Granted").foregroundStyle(.green)
                 } else {
@@ -439,20 +402,18 @@ private struct SnippetSettings: View {
                     }
                 }
             }
+        }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Don’t expand in these apps")
-                ForEach(settings.data.autoExpandExcludedBundleIDs, id: \.self) { bundleID in
-                    HStack {
-                        Text(Self.name(of: bundleID))
-                        Spacer()
-                        Button("Remove") {
-                            settings.data.autoExpandExcludedBundleIDs.removeAll { $0 == bundleID }
-                        }
+        Section("Don’t expand in these apps") {
+            ForEach(settings.data.autoExpandExcludedBundleIDs, id: \.self) { bundleID in
+                LabeledContent(Self.name(of: bundleID)) {
+                    Button("Remove") {
+                        settings.data.autoExpandExcludedBundleIDs.removeAll { $0 == bundleID }
                     }
-                    .padding(6)
-                    .background(.quaternary, in: .rect(cornerRadius: 6))
                 }
+            }
+            HStack {
+                Spacer()
                 Menu("Add App") {
                     ForEach(Self.runningApps(excluding: settings.data.autoExpandExcludedBundleIDs), id: \.bundleID) { app in
                         Button(app.name) { settings.data.autoExpandExcludedBundleIDs.append(app.bundleID) }
@@ -484,17 +445,17 @@ private struct SyncSettings: View {
 
     var body: some View {
         @Bindable var settings = settings
-        VStack(alignment: .leading, spacing: 14) {
-            Toggle("Store data in iCloud Drive", isOn: Binding(
+        Section {
+            Toggle(isOn: Binding(
                 get: { sync.isEnabled },
                 set: { on in Task { try? await sync.setEnabled(on) } }
-            ))
+            )) {
+                Text("Store data in iCloud Drive")
+                Text(sync.isEnabled
+                    ? "Snippets, notes, script commands and settings live in iCloud Drive › PACE Launcher, so they survive a reset and open in the Files app. The clipboard and usage databases always stay on this Mac."
+                    : "Everything stays on this Mac. While this is off, PACE doesn’t read or write iCloud Drive.")
+            }
             .disabled(sync.isBusy)
-            Text(sync.isEnabled
-                ? "Snippets, notes, script commands and settings live in iCloud Drive › PACE Launcher, so they survive a reset and open in the Files app. The clipboard and usage databases always stay on this Mac."
-                : "Everything stays on this Mac. While this is off, PACE doesn’t read or write iCloud Drive.")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
 
             if sync.isBusy {
                 HStack(spacing: 6) {
@@ -504,47 +465,52 @@ private struct SyncSettings: View {
             }
             if let status = sync.status {
                 Text(status)
-                    .font(.system(size: 12))
                     .foregroundStyle(sync.statusIsError ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
                     .textSelection(.enabled)
             }
+        }
 
-            Divider()
-
-            Text("Clipboard history backup").font(.headline)
-            Toggle("Include clipboard history in backup", isOn: $settings.data.includeClipboardInBackup)
-                .disabled(!sync.isEnabled)
-            Text("Clipboard history can contain sensitive data. Files in iCloud Drive are encrypted by Apple, but end-to-end only when Advanced Data Protection is on.")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
+        Section {
+            Toggle(isOn: $settings.data.includeClipboardInBackup) {
+                Text("Include clipboard history in backup")
+                Text("Clipboard history can contain sensitive data. Files in iCloud Drive are encrypted by Apple, but end-to-end only when Advanced Data Protection is on.")
+            }
+            .disabled(!sync.isEnabled)
 
             if sync.isEnabled {
                 if let choice = sync.pendingRestoreChoice {
                     restoreChoice(choice)
                 }
-                Text(sync.lastBackup.map { "Last backup: \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "No backup yet.")
-                HStack {
+                LabeledContent(sync.lastBackup.map { "Last backup: \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "No backup yet.") {
                     Button("Back Up Now") { Task { await sync.backupNow() } }
                         .disabled(!settings.data.includeClipboardInBackup || sync.pendingRestoreChoice != nil || sync.isBusy)
                 }
-                if !sync.backups.isEmpty {
-                    Text("Restore clipboard history").font(.system(size: 12, weight: .semibold))
-                    VStack(alignment: .leading, spacing: 4) {
-                        ForEach(sync.backups) { backup in
-                            backupRow(backup)
-                        }
-                    }
-                }
-            } else {
+            }
+        } header: {
+            Text("Clipboard history backup")
+        } footer: {
+            if !sync.isEnabled {
                 Text("Clipboard backups already in iCloud Drive are kept while sync is off.")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+                    .sectionFooter()
             }
+        }
 
-            Button(sync.armedAction == "delete" ? "Press Again to Delete All iCloud Backups" : "Delete iCloud Backups…") {
-                if sync.confirm("delete") { sync.deleteBackups() }
+        if sync.isEnabled, !sync.backups.isEmpty {
+            Section("Restore clipboard history") {
+                ForEach(sync.backups) { backup in
+                    backupRow(backup)
+                }
             }
-            .disabled(sync.isBusy)
+        }
+
+        Section {
+            HStack {
+                Spacer()
+                Button(sync.armedAction == "delete" ? "Press Again to Delete All iCloud Backups" : "Delete iCloud Backups…") {
+                    if sync.confirm("delete") { sync.deleteBackups() }
+                }
+                .disabled(sync.isBusy)
+            }
         }
     }
 
@@ -562,25 +528,32 @@ private struct SyncSettings: View {
             }
             .disabled(sync.isBusy)
         }
-        .padding(10)
-        .background(.quaternary, in: .rect(cornerRadius: 8))
     }
 
     private func backupRow(_ backup: SyncController.Backup) -> some View {
         let key = "restore-" + backup.url.lastPathComponent
-        return HStack {
-            Image(systemName: backup.isDownloaded ? "doc" : "icloud")
-            Text(backup.date.formatted(date: .abbreviated, time: .shortened))
-            if !backup.isDownloaded {
-                Text("in iCloud").font(.system(size: 11)).foregroundStyle(.secondary)
-            }
-            Spacer()
+        return LabeledContent {
             Button(sync.armedAction == key ? "Press Again to Restore" : "Restore…") {
                 if sync.confirm(key) { Task { await sync.restore(backup) } }
             }
             .disabled(sync.isBusy)
+        } label: {
+            Label {
+                Text(backup.date.formatted(date: .abbreviated, time: .shortened))
+                if !backup.isDownloaded { Text("in iCloud") }
+            } icon: {
+                Image(systemName: backup.isDownloaded ? "doc" : "icloud")
+            }
         }
-        .padding(6)
-        .background(.quaternary, in: .rect(cornerRadius: 6))
+    }
+}
+
+extension View {
+    /// Text under a settings section, starting where the rows do.
+    func sectionFooter() -> some View {
+        font(.system(size: 11))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(.leading)
     }
 }

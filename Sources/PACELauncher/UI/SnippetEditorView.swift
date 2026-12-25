@@ -66,46 +66,57 @@ struct SnippetEditorView: View {
 
     var body: some View {
         @Bindable var draft = draft
-        VStack(alignment: .leading, spacing: 12) {
-            LabeledContent("Name") {
-                TextField("Office address", text: $draft.name)
-                    .focused($focus, equals: .name)
+        VStack(spacing: 0) {
+            Form {
+                Section {
+                    TextField("Name", text: $draft.name, prompt: Text("Office address"))
+                        .focused($focus, equals: .name)
+                    TextField("Keyword", text: $draft.keyword, prompt: Text(";addr (optional)"))
+                        .focused($focus, equals: .keyword)
+                    if let clash = draft.keywordClash {
+                        Label(clash, systemImage: "exclamationmark.triangle")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.orange)
+                    }
+                }
+                Section {
+                    TextEditor(text: $draft.content)
+                        .font(.system(size: 13))
+                        .focused($focus, equals: .content)
+                        .scrollContentBackground(.hidden)
+                        .frame(height: 130)
+                        .accessibilityLabel("Content")
+                } header: {
+                    Text("Content")
+                } footer: {
+                    Text("Placeholders: {date} {time} {datetime} {clipboard}")
+                        .sectionFooter()
+                }
             }
-            LabeledContent("Keyword") {
-                TextField(";addr (optional)", text: $draft.keyword)
-                    .focused($focus, equals: .keyword)
-            }
-            if let clash = draft.keywordClash {
-                Label(clash, systemImage: "exclamationmark.triangle")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.orange)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Content").foregroundStyle(.secondary)
-                TextEditor(text: $draft.content)
-                    .font(.system(size: 13))
-                    .focused($focus, equals: .content)
-                    .scrollContentBackground(.hidden)
-                    .padding(6)
-                    .background(.quaternary, in: .rect(cornerRadius: 6))
-                Text("Placeholders: {date} {time} {datetime} {clipboard}")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-            }
-            HStack {
+            .formStyle(.grouped)
+
+            HStack(spacing: 8) {
                 if draft.original != nil {
                     Button(draft.deleteArmed ? "Click again to delete" : "Delete", role: .destructive, action: delete)
+                        .buttonStyle(.glass)
+                        .tint(nil)
                 }
                 Spacer()
                 Button("Cancel", action: cancel)
                     .keyboardShortcut(.cancelAction)
+                    .buttonStyle(.glass)
+                    // The theme's tint would colour the glass: only Save has it.
+                    .tint(nil)
                 Button("Save", action: save)
                     .keyboardShortcut("s", modifiers: .command)
                     .disabled(!draft.canSave)
+                    .buttonStyle(.glassProminent)
             }
+            .controlSize(.large)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 20)
         }
-        .padding(20)
-        .frame(minWidth: 460, minHeight: 340)
+        .frame(width: 480, height: 440)
         .onAppear { focus = .name }
     }
 }

@@ -12,7 +12,7 @@ struct ScriptOutputView: View {
 
     var body: some View {
         if let run = session.run {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 8) {
                     if run.isRunning {
                         ProgressView().controlSize(.small)
@@ -36,12 +36,14 @@ struct ScriptOutputView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Color.clear.frame(height: 1).id("end")
                     }
+                    .fadingScrollEdges()
                     .onChange(of: run.output.count) {
                         proxy.scrollTo("end", anchor: .bottom)
                     }
                 }
             }
-            .padding(16)
+            .padding(.horizontal, 22)
+            .padding(.top, 4)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }

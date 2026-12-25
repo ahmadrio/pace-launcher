@@ -22,7 +22,6 @@ struct ClipPreviewView: View {
         VStack(alignment: .leading, spacing: 0) {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            Divider().opacity(0.5)
             Text(details)
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
@@ -49,8 +48,9 @@ struct ClipPreviewView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
+                .padding(.horizontal, 14)
             }
+            .fadingScrollEdges()
         case .image:
             ClipImagePreview(url: imageURL, images: images)
         case .files:
@@ -70,8 +70,9 @@ struct ClipPreviewView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
+                .padding(.horizontal, 14)
             }
+            .fadingScrollEdges()
         }
     }
 

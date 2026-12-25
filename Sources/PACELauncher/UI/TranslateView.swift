@@ -4,7 +4,7 @@ struct TranslateView: View {
     let controller: TranslateController
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Image(systemName: "character.book.closed")
                     .foregroundStyle(.secondary)
@@ -21,6 +21,7 @@ struct TranslateView: View {
                 Label(message, systemImage: "exclamationmark.triangle")
                     .font(.system(size: 13))
                     .foregroundStyle(.orange)
+                    .padding(.top, 8)
             }
 
             ScrollView {
@@ -30,8 +31,10 @@ struct TranslateView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .opacity(controller.status == .translating ? 0.5 : 1)
             }
+            .fadingScrollEdges()
         }
-        .padding(20)
+        .padding(.horizontal, 22)
+        .padding(.top, 4)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }

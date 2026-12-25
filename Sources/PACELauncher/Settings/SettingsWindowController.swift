@@ -61,8 +61,9 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     private func makeWindow() -> NSWindow {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 680, height: 480),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            contentRect: NSRect(x: 0, y: 0, width: 760, height: 560),
+            // Full size: the glass sidebar and title bar float over the content.
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
@@ -70,7 +71,13 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.delegate = self
         shortcuts.window = window
-        window.contentView = NSHostingView(rootView: SettingsView(model: model, settings: settings, scripts: scripts, autoExpand: autoExpand, sync: sync, shortcuts: shortcuts, clipboard: clipboard, quicklinks: quicklinks, updates: updates, notifier: notifier, claudeUsage: claudeUsage))
+        window.toolbarStyle = .unified
+        // A hosting controller hands SwiftUI's title and toolbar to the window.
+        let hosting = NSHostingController(rootView: SettingsView(model: model, settings: settings, scripts: scripts, autoExpand: autoExpand, sync: sync, shortcuts: shortcuts, clipboard: clipboard, quicklinks: quicklinks, updates: updates, notifier: notifier, claudeUsage: claudeUsage))
+        hosting.sceneBridgingOptions = [.title, .toolbars]
+        hosting.sizingOptions = [.minSize]
+        window.contentViewController = hosting
+        window.setContentSize(NSSize(width: 760, height: 560))
         if !window.setFrameUsingName("PACESettingsWindow") {
             window.center()
         }

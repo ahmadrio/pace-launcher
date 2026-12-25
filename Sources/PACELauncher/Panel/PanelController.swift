@@ -5,7 +5,9 @@ import SwiftUI
 /// so the app the user was in stays frontmost.
 final class PanelController: NSObject, NSWindowDelegate {
     private static let size = NSSize(width: 720, height: 460)
-    private static let cornerRadius: CGFloat = 24
+    /// Clear space around the glass for its shadow.
+    private static let margin: CGFloat = 60
+    private static var windowSize: NSSize { NSSize(width: size.width + 2 * margin, height: size.height + 2 * margin) }
 
     let model: LauncherModel
     private let panel: LauncherPanel
@@ -22,27 +24,21 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     init(model: LauncherModel, theme: ThemeController) {
         self.model = model
-        panel = LauncherPanel(contentRect: NSRect(origin: .zero, size: Self.size))
+        panel = LauncherPanel(contentRect: NSRect(origin: .zero, size: Self.windowSize))
         super.init()
 
         let hosting = NSHostingView(rootView: ThemedRoot(theme: theme, content: LauncherView(model: model)))
         hosting.sizingOptions = []
         hosting.autoresizingMask = [.width, .height]
 
-        let glass = NSGlassEffectView(frame: NSRect(origin: .zero, size: Self.size))
-        glass.cornerRadius = Self.cornerRadius
+        // The glass sits inside a larger, clear window: it draws its own lit
+        // edge and shadow, which need room and must not be clipped. The
+        // window's shadow is off, because its rim cuts the glass corners.
+        let container = ClickAwayView(frame: NSRect(origin: .zero, size: Self.windowSize))
+        container.onClick = { [weak self] in self?.hide() }
+        let glass = NSGlassEffectView(frame: container.bounds.insetBy(dx: Self.margin, dy: Self.margin))
+        glass.cornerRadius = Surface.panelRadius
         glass.contentView = hosting
-        hosting.frame = glass.bounds
-        glass.autoresizingMask = [.width, .height]
-
-        // A panel that can become key gets a system rim that cuts the glass
-        // corners with a jagged, tighter curve, unless the content is
-        // clipped to the same rounded shape.
-        let container = NSView(frame: glass.frame)
-        container.wantsLayer = true
-        container.layer?.cornerRadius = Self.cornerRadius
-        container.layer?.cornerCurve = .continuous
-        container.layer?.masksToBounds = true
         container.addSubview(glass)
         panel.contentView = container
         // Glass density (tint) and light/dark come from the theme.
@@ -107,6 +103,18 @@ final class PanelController: NSObject, NSWindowDelegate {
         let visible = screen.visibleFrame
         let x = visible.midX - Self.size.width / 2
         let y = max(visible.minY, visible.maxY - visible.height * 0.18 - Self.size.height)
-        panel.setFrame(NSRect(x: x.rounded(), y: y.rounded(), width: Self.size.width, height: Self.size.height), display: false)
+        let glass = NSRect(x: x.rounded(), y: y.rounded(), width: Self.size.width, height: Self.size.height)
+        panel.setFrame(glass.insetBy(dx: -Self.margin, dy: -Self.margin), display: false)
     }
+}
+
+/// The clear margin around the glass. A click on the glass's shadow lands
+/// here instead of in the app below, and closes the panel like any click
+/// outside it.
+private final class ClickAwayView: NSView {
+    var onClick: () -> Void = {}
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func mouseDown(with event: NSEvent) { onClick() }
+    override func rightMouseDown(with event: NSEvent) { onClick() }
 }

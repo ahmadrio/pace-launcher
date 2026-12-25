@@ -24,14 +24,13 @@ struct ResultRow: View {
             Spacer(minLength: 12)
             Text(result.accessory)
                 .font(.system(size: 12))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 10)
         .frame(height: 44)
-        .background(
-            isSelected ? AnyShapeStyle(theme.accentColor.opacity(0.3)) : AnyShapeStyle(.clear),
-            in: .rect(cornerRadius: 10)
-        )
+        .background {
+            if isSelected { SelectionHighlight(color: theme.accentColor) }
+        }
     }
 
     @ViewBuilder private var icon: some View {
@@ -50,7 +49,7 @@ struct ResultRow: View {
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(.secondary)
                 .frame(width: 28, height: 28)
-                .background(.quaternary, in: .rect(cornerRadius: 7))
+                .background(.quaternary, in: .rect(cornerRadius: 8))
         }
     }
 }

@@ -7,7 +7,7 @@ struct ThemeTests {
         let theme = ThemeSettings()
         #expect(theme.preset == .standard)
         #expect(theme.accent == nil)          // system accent color
-        #expect(theme.glassTint == 0.6)
+        #expect(theme.glassTint == 0.4)
         #expect(theme.appearance == .system)
     }
 
@@ -59,6 +59,25 @@ struct ThemeTests {
         let data = try JSONDecoder().decode(SettingsData.self, from: Data(json.utf8))
         #expect(data.showMenuBarIcon == false)
         #expect(data.theme.preset == .midnight)
+    }
+
+    /// Presets were denser before the Liquid Glass redesign (v1.4.1 and older).
+    @Test(arguments: [("standard", 0.6), ("midnight", 0.8), ("paper", 0.75), ("sunset", 0.5), ("graphite", 0.85)])
+    func `a preset saved with its old density gets the new one`(name: String, oldTint: Double) throws {
+        let json = #"{"preset": "\#(name)", "glassTint": \#(oldTint)}"#
+        let theme = try JSONDecoder().decode(ThemeSettings.self, from: Data(json.utf8))
+        let preset = try #require(ThemePreset(rawValue: name))
+        #expect(theme.preset == preset)
+        #expect(theme.glassTint == ThemeSettings(preset: preset).glassTint)
+        #expect(theme.glassTint < oldTint)
+    }
+
+    @Test func `a density the user chose is kept`() throws {
+        let custom = try JSONDecoder().decode(ThemeSettings.self, from: Data(#"{"preset": "custom", "glassTint": 0.6}"#.utf8))
+        #expect(custom.glassTint == 0.6)
+        // Edited by hand in settings.json.
+        let edited = try JSONDecoder().decode(ThemeSettings.self, from: Data(#"{"preset": "midnight", "glassTint": 0.2}"#.utf8))
+        #expect(edited.glassTint == 0.2)
     }
 
     @Test func `round-trips through JSON`() throws {

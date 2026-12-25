@@ -7,55 +7,41 @@ struct NotesView: View {
 
     var body: some View {
         @Bindable var model = model
-        VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                Text(model.title)
-                    .font(.system(size: 13, weight: .semibold))
-                    .lineLimit(1)
-                Spacer()
-                Button {
-                    model.showingSwitcher.toggle()
-                } label: {
-                    Image(systemName: "list.bullet")
+        MarkdownTextView(text: $model.body, onCreate: onTextView)
+            // The text scrolls under the glass toolbar; the scroll view
+            // keeps its first line below it.
+            .ignoresSafeArea(.container, edges: .top)
+            .overlay(alignment: .bottom) {
+                if model.deleteArmed {
+                    Text("Press ⌃X again to move this note to the Trash")
+                        .font(.system(size: 12, weight: .medium))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .glassEffect(in: .capsule)
+                        .padding(12)
                 }
-                .help("All notes (⌘P)")
-                .popover(isPresented: $model.showingSwitcher, arrowEdge: .bottom) {
-                    NoteSwitcher(model: model)
-                }
-                Button {
-                    model.createNew()
-                } label: {
-                    Image(systemName: "square.and.pencil")
-                }
-                .help("New note (⌘N)")
-                Button {
-                    model.requestTrashCurrent()
-                } label: {
-                    Image(systemName: model.deleteArmed ? "trash.fill" : "trash")
-                        .foregroundStyle(model.deleteArmed ? .red : .secondary)
-                }
-                .help(model.deleteArmed ? "Click or press ⌃X again to move to Trash" : "Delete note (⌃X)")
             }
-            .buttonStyle(.borderless)
-            // Leave room for the window's close button in the title bar.
-            .padding(.leading, 76)
-            .padding(.trailing, 12)
-            .frame(height: 30)
-
-            if model.deleteArmed {
-                Text("Press ⌃X again to move this note to the Trash")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                    .padding(.bottom, 4)
+            .navigationTitle(model.title)
+            .toolbar {
+                ToolbarItemGroup {
+                    Button("All Notes", systemImage: "list.bullet") {
+                        model.showingSwitcher.toggle()
+                    }
+                    .help("All notes (⌘P)")
+                    .popover(isPresented: $model.showingSwitcher, arrowEdge: .bottom) {
+                        NoteSwitcher(model: model)
+                    }
+                    Button("New Note", systemImage: "square.and.pencil") {
+                        model.createNew()
+                    }
+                    .help("New note (⌘N)")
+                    Button("Delete Note", systemImage: model.deleteArmed ? "trash.fill" : "trash") {
+                        model.requestTrashCurrent()
+                    }
+                    .foregroundStyle(model.deleteArmed ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+                    .help(model.deleteArmed ? "Click or press ⌃X again to move to Trash" : "Delete note (⌃X)")
+                }
             }
-
-            Divider()
-
-            MarkdownTextView(text: $model.body, onCreate: onTextView)
-        }
-        // The header sits in the (transparent) title bar, beside the
-        // window buttons, instead of below an empty title bar row.
-        .ignoresSafeArea(.container, edges: .top)
     }
 }
 
@@ -95,8 +81,10 @@ private struct NoteSwitcher: View {
                                 Text(note.preview).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(6)
-                            .background(note.id == model.currentID ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 6))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .contentShape(.rect)
+                            .background(note.id == model.currentID ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 10))
                         }
                         .buttonStyle(.plain)
                     }

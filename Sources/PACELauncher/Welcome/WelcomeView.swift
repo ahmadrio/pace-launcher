@@ -16,71 +16,87 @@ struct WelcomeView: View {
 
     var body: some View {
         @Bindable var settings = settings
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 14) {
+        VStack(spacing: 14) {
+            VStack(spacing: 4) {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable()
                     .frame(width: 64, height: 64)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Welcome to PACE Launcher").font(.title2.bold())
-                    Text("Version \(version)").foregroundStyle(.secondary)
-                }
+                Text("Welcome to PACE Launcher").font(.title2.bold())
+                Text("Version \(version)").foregroundStyle(.secondary)
             }
 
-            VStack(alignment: .leading, spacing: 6) {
+            WelcomeCard {
                 Label("PACE lives in the menu bar. It has no Dock icon.", systemImage: "menubar.rectangle")
                 launcherLine
             }
 
-            Divider()
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Permissions").font(.headline)
-                Text("Each one is only needed for the features under its name. You can grant them later.")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            VStack(spacing: 6) {
-                ForEach(status.rows) { row in
-                    PermissionRowView(row: row) { openPermission(row.kind) }
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Permissions").font(.headline)
+                    Text("Each one is only needed for the features under its name. You can grant them later.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 14)
+                WelcomeCard {
+                    ForEach(status.rows) { row in
+                        if row.id != status.rows.first?.id { Divider() }
+                        PermissionRowView(row: row) { openPermission(row.kind) }
+                    }
                 }
             }
 
-            Divider()
-
-            VStack(alignment: .leading, spacing: 4) {
-                Toggle("Check for updates automatically", isOn: $settings.data.checkForUpdates)
-                    .accessibilityIdentifier("welcome-check-updates")
-                Text(UpdateChecker.explanation)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            WelcomeCard {
+                Toggle(isOn: $settings.data.checkForUpdates) {
+                    toggleLabel("Check for updates automatically", detail: UpdateChecker.explanation)
+                }
+                .accessibilityIdentifier("welcome-check-updates")
+                if LoginItem.isInstalled {
+                    Divider()
+                    Toggle(isOn: Binding(
+                        get: { LoginItem.isEnabled },
+                        set: { LoginItem.setEnabled($0) }
+                    )) {
+                        toggleLabel("Launch at login")
+                    }
+                }
             }
-            if LoginItem.isInstalled {
-                Toggle("Launch at login", isOn: Binding(
-                    get: { LoginItem.isEnabled },
-                    set: { LoginItem.setEnabled($0) }
-                ))
-            }
-
-            Spacer(minLength: 0)
+            .toggleStyle(.switch)
+            .controlSize(.small)
 
             Text("Open this window again from the menu bar or with “Welcome & Permissions” in the launcher.")
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack {
-                Spacer()
-                Button("Open Launcher", action: openLauncher)
+
+            HStack(spacing: 10) {
+                Button(action: openLauncher) { Text("Open Launcher").frame(maxWidth: .infinity) }
+                    .buttonStyle(.glass)
                     .accessibilityIdentifier("welcome-open-launcher")
-                Button("Done", action: done)
+                Button(action: done) { Text("Done").frame(maxWidth: .infinity) }
+                    .buttonStyle(.glassProminent)
                     .keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("welcome-done")
             }
+            .controlSize(.extraLarge)
         }
-        .padding(24)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 20)
         .frame(width: 560)
+    }
+
+    private func toggleLabel(_ title: String, detail: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.body)
+            if let detail {
+                Text(detail)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private var launcherLine: some View {
@@ -94,6 +110,19 @@ struct WelcomeView: View {
             }
             .padding(.leading, 28)
         }
+    }
+}
+
+/// A group of rows, like a section of a grouped form.
+private struct WelcomeCard<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) { content }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(.quinary, in: .rect(cornerRadius: 18))
     }
 }
 
@@ -128,8 +157,6 @@ private struct PermissionRowView: View {
             }
             .frame(width: 160, alignment: .trailing)
         }
-        .padding(10)
-        .background(.quaternary, in: .rect(cornerRadius: 8))
     }
 
     private var color: Color {

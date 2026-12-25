@@ -25,8 +25,9 @@ struct ChatView: View {
                         }
                         Color.clear.frame(height: 1).id("bottom")
                     }
-                    .padding(16)
+                    .padding(.horizontal, 20)
                 }
+                .fadingScrollEdges()
                 // The view is rebuilt each time AI mode opens, often after
                 // a message was already sent: start at the latest message.
                 .defaultScrollAnchor(.bottom)
@@ -45,6 +46,7 @@ struct ChatView: View {
 }
 
 private struct MessageView: View {
+    @Environment(ThemeController.self) private var theme
     let message: ChatMessage
     let showOriginal: Bool
 
@@ -55,9 +57,9 @@ private struct MessageView: View {
                 Spacer(minLength: 60)
                 Text(message.text)
                     .textSelection(.enabled)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(.quaternary, in: .rect(cornerRadius: 12))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .background(theme.accentColor.opacity(0.3), in: .rect(cornerRadius: 18))
             }
         case .assistant:
             VStack(alignment: .leading, spacing: 8) {
@@ -111,9 +113,9 @@ private struct MarkdownText: View {
                     Text(code)
                         .font(.system(size: 12, design: .monospaced))
                         .textSelection(.enabled)
-                        .padding(10)
+                        .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.quaternary, in: .rect(cornerRadius: 8))
+                        .background(.quinary, in: .rect(cornerRadius: 12))
                 }
             }
         }

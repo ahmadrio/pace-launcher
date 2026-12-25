@@ -135,33 +135,30 @@ struct ShortcutsSettings: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Click a shortcut, then press the new keys. Esc cancels, ⌫ removes it. Script commands can have shortcuts too. Clipboard and window shortcuts left at their defaults turn off while Maccy or Rectangle runs. To use ⌘Space, first turn off Spotlight's shortcut in System Settings › Keyboard › Keyboard Shortcuts › Spotlight.")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            ForEach([ShortcutID.Group.launcher, .commands, .scripts, .window], id: \.self) { group in
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(Self.title(of: group)).font(.headline)
-                    if group == .scripts {
-                        if scriptRows.isEmpty {
-                            Text("No script commands yet. Add them in the Scripts section.")
-                                .font(.system(size: 11))
-                                .foregroundStyle(.secondary)
-                        }
-                        ForEach(scriptRows, id: \.id.rawValue) { row in
-                            ShortcutRow(id: row.id, title: row.title, detail: row.detail, isMissing: row.isMissing, recorder: recorder)
-                        }
-                    } else {
-                        ForEach(ShortcutID.allCases.filter { $0.group == group }, id: \.rawValue) { id in
-                            ShortcutRow(id: id, title: id.title, recorder: recorder)
-                        }
+        ForEach([ShortcutID.Group.launcher, .commands, .scripts, .window], id: \.self) { group in
+            Section {
+                if group == .scripts {
+                    if scriptRows.isEmpty {
+                        Text("No script commands yet. Add them in the Scripts section.")
+                            .foregroundStyle(.secondary)
                     }
+                    ForEach(scriptRows, id: \.id.rawValue) { row in
+                        ShortcutRow(id: row.id, title: row.title, detail: row.detail, isMissing: row.isMissing, recorder: recorder)
+                    }
+                } else {
+                    ForEach(ShortcutID.allCases.filter { $0.group == group }, id: \.rawValue) { id in
+                        ShortcutRow(id: id, title: id.title, recorder: recorder)
+                    }
+                }
+            } header: {
+                Text(Self.title(of: group))
+            } footer: {
+                if group == .launcher {
+                    Text("Click a shortcut, then press the new keys. Esc cancels, ⌫ removes it. Script commands can have shortcuts too. Clipboard and window shortcuts left at their defaults turn off while Maccy or Rectangle runs. To use ⌘Space, first turn off Spotlight's shortcut in System Settings › Keyboard › Keyboard Shortcuts › Spotlight.")
+                        .sectionFooter()
                 }
             }
         }
-        .onDisappear { recorder.stop() }
     }
 
     private static func title(of group: ShortcutID.Group) -> String {

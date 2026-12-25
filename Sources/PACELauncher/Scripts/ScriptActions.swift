@@ -109,7 +109,7 @@ final class ScriptActions {
     func submitArguments() {
         // A held ↩ repeats: the repeat must not run the script or count as
         // the press that confirms it.
-        guard NSApp.currentEvent?.isARepeat != true else { return }
+        guard NSApp.currentEvent?.isKeyRepeat != true else { return }
         guard let script = form.script, let arguments = form.arguments() else { return }
         if script.metadata.needsConfirmation {
             // Confirms these values: editing one after the prompt asks again.

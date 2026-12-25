@@ -116,7 +116,7 @@ private struct ResultList: View {
                                         // The second click of a double-click is not a
                                         // second press: it must not confirm Empty Trash,
                                         // Restart, Shut Down or Log Out.
-                                        guard (NSApp.currentEvent?.clickCount ?? 1) <= 1 else { return }
+                                        guard NSApp.currentEvent?.isRepeatedClick != true else { return }
                                         model.performSelected()
                                     }
                             }

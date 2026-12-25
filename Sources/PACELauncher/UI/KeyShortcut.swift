@@ -45,6 +45,17 @@ struct KeyShortcut: Equatable {
     }
 }
 
+// AppKit raises an exception when these are read from another kind of event,
+// and `NSApp.currentEvent` can be any kind: ↩ also reaches a text field
+// without a key press.
+extension NSEvent {
+    /// True for the repeats of a held key.
+    var isKeyRepeat: Bool { type == .keyDown && isARepeat }
+
+    /// True for the second and later clicks of a double-click.
+    var isRepeatedClick: Bool { (type == .leftMouseDown || type == .leftMouseUp) && clickCount > 1 }
+}
+
 /// An extra action on a row or a mode, triggered by a shortcut.
 struct SecondaryAction {
     let title: String

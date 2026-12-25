@@ -56,7 +56,7 @@ struct SearchField: NSViewRepresentable {
             case #selector(NSResponder.insertNewline(_:)):
                 // A held ↩ repeats: the repeat must not count as the second
                 // press that confirms Log Out or a script.
-                if NSApp.currentEvent?.isARepeat == true { return true }
+                if NSApp.currentEvent?.isKeyRepeat == true { return true }
                 model.performSelected()
             case #selector(NSResponder.cancelOperation(_:)):
                 model.escape()

@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/launcher.png" width="720" alt="The PACE launcher showing window snapping commands for the query “half”">
+  <img src="docs/images/launcher.png" width="840" alt="The PACE launcher, a panel of tinted glass over a colorful desktop, showing window snapping commands for the query “half”">
 </p>
 
 ## Before you install

@@ -43,7 +43,7 @@ Press **⌥Space** anywhere. The app you were using stays in front, so pasting a
 ### Control your Mac
 - **Window snapping**: halves, quarters, maximize, center and restore, with ⌃⌥ shortcuts.
 - **Script commands**: run your own scripts with arguments, a confirmation step, and output in the launcher or a small message. A header such as `# @pace.title Deploy` makes a script appear; the `@raycast.*` header format is read as well.
-- **Emoji picker** with skin tones, **system commands** (lock, sleep, log out, restart, shut down, empty trash, toggle dark mode), **themes**, and **custom shortcuts** for almost every command.
+- **Emoji picker** with every emoji, skin tones, and the search built into macOS, in English and Indonesian (`tired`, `capek`), **system commands** (lock, sleep, log out, restart, shut down, empty trash, toggle dark mode), **themes**, and **custom shortcuts** for almost every command.
 - **Optional iCloud sync** for snippets, notes, scripts and settings, with clipboard backups.
 
 ### In the notch

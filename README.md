@@ -1,11 +1,12 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="96" height="96" alt="PACE Launcher icon">
+  <img src="docs/images/icon.png" width="128" height="128" alt="The PACE Launcher icon: a letter P made of a white capsule and a warm ring that splits off it, on violet">
 </p>
 
 <h1 align="center">PACE Launcher</h1>
 
 <p align="center">
-  A free launcher for macOS. Apps, calculator, clipboard history, snippets, window snapping and more, on one shortcut, without an account or a subscription.
+  <b>A free launcher for macOS.</b><br>
+  Apps, calculator, clipboard history, snippets, window snapping and more, on one shortcut, without an account or a subscription.
 </p>
 
 <p align="center">
@@ -27,21 +28,28 @@
 ## Features
 Press **⌥Space** anywhere. The app you were using stays in front, so pasting and window commands act on it.
 
+### Find and open
 - **Search and open apps** with fuzzy matching (`vsc` finds Visual Studio Code). Results learn from what you use. `reindex` finds newly installed apps right away. Before you type, the panel lists the apps that are running (the one you used last first) and the items you use most.
 - **Four buttons beside the search field** open Clipboard History, Snippets, Notes and AI Chat, or press ⌘1 to ⌘4. They split off the field when the launcher opens and flow back into it as you type.
 - **Calculator**: arithmetic, units (`10 km to mi`, `100 f in c`), currencies (`100 usd to idr`), number shorthands (`1jt + 500rb`, `10k usd`), and dates and time zones (`time in tokyo`, `days until 17 aug`, `5pm in london`). ⏎ copies the result.
+- **Quicklinks**: saved URLs with `{query}`, such as `gh pace launcher` to search GitHub, each opening in the browser you choose.
+
+### Write and paste
 - **Clipboard history** (⇧⌥C or `clip`): text, rich text, files and images. Search, pin, paste as plain text, and choose how long history is kept. Copies marked as concealed by password managers are skipped.
 - **Snippets** with `{date}`, `{time}` and `{clipboard}` placeholders. Paste them from the launcher, or type a keyword like `;addr` in any app to expand it.
-- **Window snapping**: halves, quarters, maximize, center and restore, with ⌃⌥ shortcuts.
 - **Notes**: a floating Markdown window that saves as you type.
-- **Quicklinks**: saved URLs with `{query}`, such as `gh pace launcher` to search GitHub, each opening in the browser you choose.
-- **Script commands**: run your own scripts with arguments, a confirmation step, and output in the launcher or a small message. A header such as `# @pace.title Deploy` makes a script appear; the `@raycast.*` header format is read as well.
 - **AI chat and translation** that run on your Mac (Apple's on-device model and translation).
+
+### Control your Mac
+- **Window snapping**: halves, quarters, maximize, center and restore, with ⌃⌥ shortcuts.
+- **Script commands**: run your own scripts with arguments, a confirmation step, and output in the launcher or a small message. A header such as `# @pace.title Deploy` makes a script appear; the `@raycast.*` header format is read as well.
+- **Emoji picker** with skin tones, **system commands** (lock, sleep, log out, restart, shut down, empty trash, toggle dark mode), **themes**, and **custom shortcuts** for almost every command.
+- **Optional iCloud sync** for snippets, notes, scripts and settings, with clipboard backups.
+
+### In the notch
 - **Claude usage in the notch** (off by default): how much of your Claude plan's 5-hour session and week is used, when it resets, and a short message at 75, 90 and 100%. Claude Code reports the numbers through its status line; **Settings › Claude Usage** shows how to connect it.
 - **Keep Awake in the notch** (off by default): stops your Mac from sleeping for 5 minutes to 5 hours, or until you turn it off, with the display on or allowed to sleep. A cup beside the notch, which you can hide, shows while it is on; `caffeine` in the launcher turns it on and off.
 - **Music in the notch** (off by default): the song that is playing in any app, such as YouTube in your browser, with its picture, position, and buttons for previous, play and next. **Lyrics** are a switch of their own: PACE finds them by itself and follows the song line by line when the timing fits.
-- **Emoji picker** with skin tones, **system commands** (lock, sleep, log out, restart, shut down, empty trash, toggle dark mode), **themes**, and **custom shortcuts** for almost every command.
-- **Optional iCloud sync** for snippets, notes, scripts and settings, with clipboard backups.
 
 ## First launch
 A welcome window explains where PACE lives (the menu bar; there is no Dock icon), how to open it, and what each permission is for, with its live status. Reopen it any time with **Welcome & Permissions…** in the menu bar.

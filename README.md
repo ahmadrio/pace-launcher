@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/launcher.png" width="840" alt="The PACE launcher, a panel of tinted glass over a colorful desktop, showing window snapping commands for the query “half”">
+  <img src="docs/images/launcher.png" width="840" alt="The PACE launcher over a colorful desktop: a glass search field with four round buttons beside it, and a panel below listing running and frequently used apps">
 </p>
 
 ## Before you install
@@ -28,6 +28,7 @@
 Press **⌥Space** anywhere. The app you were using stays in front, so pasting and window commands act on it.
 
 - **Search and open apps** with fuzzy matching (`vsc` finds Visual Studio Code). Results learn from what you use. `reindex` finds newly installed apps right away. Before you type, the panel lists the apps that are running (the one you used last first) and the items you use most.
+- **Four buttons beside the search field** open Clipboard History, Snippets, Notes and AI Chat, or press ⌘1 to ⌘4. They split off the field when the launcher opens and flow back into it as you type.
 - **Calculator**: arithmetic, units (`10 km to mi`, `100 f in c`), currencies (`100 usd to idr`), number shorthands (`1jt + 500rb`, `10k usd`), and dates and time zones (`time in tokyo`, `days until 17 aug`, `5pm in london`). ⏎ copies the result.
 - **Clipboard history** (⇧⌥C or `clip`): text, rich text, files and images. Search, pin, paste as plain text, and choose how long history is kept. Copies marked as concealed by password managers are skipped.
 - **Snippets** with `{date}`, `{time}` and `{clipboard}` placeholders. Paste them from the launcher, or type a keyword like `;addr` in any app to expand it.

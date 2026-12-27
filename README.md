@@ -37,6 +37,8 @@ Press **⌥Space** anywhere. The app you were using stays in front, so pasting a
 - **Script commands**: run your own scripts with arguments, a confirmation step, and output in the launcher or a small message. A header such as `# @pace.title Deploy` makes a script appear; the `@raycast.*` header format is read as well.
 - **AI chat and translation** that run on your Mac (Apple's on-device model and translation).
 - **Claude usage in the notch** (off by default): how much of your Claude plan's 5-hour session and week is used, when it resets, and a short message at 75, 90 and 100%. Claude Code reports the numbers through its status line; **Settings › Claude Usage** shows how to connect it.
+- **Keep Awake in the notch** (off by default): stops your Mac from sleeping for 5 minutes to 5 hours, or until you turn it off, with the display on or allowed to sleep. A cup beside the notch shows while it is on; `caffeine` in the launcher turns it on and off.
+- **Music in the notch** (off by default): the song that is playing in any app, such as YouTube in your browser, with its picture, position, and buttons for previous, play and next. **Lyrics** are a switch of their own: PACE finds them by itself and follows the song line by line when the timing fits.
 - **Emoji picker** with skin tones, **system commands** (lock, sleep, log out, restart, shut down, empty trash, toggle dark mode), **themes**, and **custom shortcuts** for almost every command.
 - **Optional iCloud sync** for snippets, notes, scripts and settings, with clipboard backups.
 
@@ -48,7 +50,7 @@ A welcome window explains where PACE lives (the menu bar; there is no Dock icon)
 </p>
 
 ## Privacy
-PACE has no account, no analytics and no tracking. Your data stays on your Mac unless you turn on iCloud sync. It connects to the internet for two things only: exchange rates when a currency conversion is on screen, and updates (a daily check you can turn off, and the download when you choose Install). Details are in [PRIVACY.md](PRIVACY.md).
+PACE has no account, no analytics and no tracking. Your data stays on your Mac unless you turn on iCloud sync. It connects to the internet for three things only: exchange rates when a currency conversion is on screen, updates (a daily check you can turn off, and the download when you choose Install), and lyrics, if you turn them on. Details are in [PRIVACY.md](PRIVACY.md).
 
 ## Updates
 PACE checks GitHub once a day and sends a macOS notification when a new version is out. Click **Install** and PACE downloads it, checks that it is signed with the same certificate, replaces itself and reopens. Nothing is installed until you click. Your data and permissions are kept.
@@ -56,4 +58,4 @@ PACE checks GitHub once a day and sends a macOS notification when a new version 
 ## License
 PACE Launcher is free to use and share, for personal and commercial work. See [LICENSE](LICENSE).
 
-Emoji names and sequences come from [Unicode](https://www.unicode.org) data files.
+Emoji names and sequences come from [Unicode](https://www.unicode.org) data files. The Music tab uses [MediaRemote Adapter](https://github.com/ungive/mediaremote-adapter) by Jonas van den Berg and contributors (BSD 3-Clause).

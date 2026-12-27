@@ -11,6 +11,7 @@ Everything lives on your Mac unless you turn on iCloud sync.
 | Clipboard history (text, rich text, files, images) | `clipboard.sqlite` and `Clipboard Images/` in the same folder |
 | AI chats | `chat.sqlite` in the same folder |
 | Cached exchange rates | `exchange-rates.json` in the same folder |
+| Lyrics found before, and how far you moved their lines, up to about 5 MB. Songs are stored under a code, not by name | `lyrics.json` in the same folder |
 | Claude plan limits (two percentages and their reset times), when you connect Claude Code | `claude-usage.json` in the same folder, written by `claude-status.sh` |
 | Snippets, notes, script commands, settings | `Snippets/`, `Notes/`, `Scripts/` and `settings.json` in the same folder, or in iCloud Drive › PACE Launcher when sync is on |
 | Things that belong to this Mac (sync on or off, extra script folders, window positions, first launch, last update check) | macOS preferences for `io.github.ahmadrio.PACELauncher` |
@@ -29,14 +30,16 @@ When you turn on **Settings › Sync › Store data in iCloud Drive**:
 The clipboard, usage and chat databases themselves never go to iCloud. Files in iCloud Drive are encrypted by Apple, and end-to-end encrypted only when Advanced Data Protection is on. While sync is off, PACE does not read or write iCloud Drive, except when you press **Delete iCloud Backups**.
 
 ## Internet connections
-PACE connects to the internet for two things only:
+PACE connects to the internet for three things only:
 
 1. **Exchange rates:** `GET https://open.er-api.com/v6/latest/USD`, only when a currency conversion is on screen and the saved rates are missing or older than 12 hours, or when you choose Retry. The request names no currency or amount.
 2. **Updates:** `GET https://api.github.com/repos/ahmadrio/pace-launcher/releases/latest`, about once a day (a day after GitHub last answered; a check that fails is tried again an hour later), and never while **Check for updates automatically** is off. **Check for Updates** asks right away when you choose it.
 
    When you choose **Install**, PACE downloads that release's DMG from this repository on `github.com` (GitHub serves the file from its own download servers). Nothing is downloaded or installed until you do.
 
-These requests carry no cookies, no information about you, no app version and no system language; they say `PACELauncher` as the client. As with any web request, the server sees your IP address.
+3. **Lyrics** (off by default): only while **Settings › Music › Show lyrics** is on, PACE looks up each new song once at `https://lrclib.net`, a free lyrics service. It sends the title, the artist (for a video, the channel) and the length, in at most three requests. PACE can't tell a song from other videos, so **the titles of videos that are not songs are sent too**. Ads, live streams, videos over 15 minutes, and anything you skip within two seconds are not sent.
+
+These requests carry no cookies, no information about you and no system language. They say `PACELauncher` as the client; lyrics requests add the app's version and the address of its GitHub page, because LRCLIB asks for that. As with any web request, the server sees your IP address.
 
 The notification about a new version is created on your Mac from that answer. PACE uses no push notification service.
 
@@ -44,6 +47,11 @@ Opening a quicklink or a release page hands the address to your browser.
 
 ## Claude usage (off by default)
 When you turn on **Settings › Claude Usage**, PACE writes a small script, `claude-status.sh`, and shows a setting that makes Claude Code use it as its status line. You add that setting yourself. Claude Code then hands the script its session details; the script saves only the plan limits, and PACE reads them from that file. PACE does not contact Anthropic and does not read your Claude account, its sign-in or your conversations.
+
+## Music (off by default)
+When you turn on **Settings › Music**, PACE asks macOS which song or video is playing: its title, artist, picture and position, and the app it plays in. PACE shows this at the notch and forgets it when the song changes. It is not saved or logged, and it is only sent to look up lyrics, when you turn those on (see "Internet connections"). The buttons send play, pause, next and previous to that app.
+
+macOS only answers its own programs, so PACE runs the bundled MediaRemote Adapter through `/usr/bin/perl`. It runs only while the feature is on, and ends with PACE.
 
 ## On-device features
 - **AI chat** uses Apple's on-device language model.

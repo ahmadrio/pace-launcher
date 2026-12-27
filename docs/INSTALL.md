@@ -65,6 +65,7 @@ Once a day, PACE Launcher asks GitHub for the latest release of this repository.
 ## Network access
 PACE Launcher connects to the internet only for:
 - **Exchange rates** (`open.er-api.com`), when a currency conversion is on screen and the saved rates are more than 12 hours old.
+- **Lyrics** (`lrclib.net`), only if you turn on **Settings › Music › Show lyrics**: the title, artist and length of what is playing.
 - **Updates** (`api.github.com` for the check; `github.com` for the download when you choose Install), as described above.
 
 Opening a quicklink or a release page hands the address to your browser.

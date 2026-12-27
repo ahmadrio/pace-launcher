@@ -12,9 +12,12 @@ You may not, without written permission:
 
 These limits do not apply where the law gives you rights that cannot be waived.
 
-PACE Launcher includes emoji names and sequences from Unicode data files, under
-the Unicode License v3. See Contents/Resources/Unicode-License.txt inside the
-app.
+PACE Launcher includes third-party work under its own licenses:
+- emoji names and sequences from Unicode data files (Unicode License v3);
+- MediaRemote Adapter by Jonas van den Berg and contributors (BSD 3-Clause
+  License).
+The license texts are in Contents/Resources inside the app, as
+Unicode-License.txt and MediaRemoteAdapter-License.txt.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,

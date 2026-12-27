@@ -64,6 +64,9 @@ PACE has no account, no analytics and no tracking. Your data stays on your Mac u
 ## Updates
 PACE checks GitHub once a day and sends a macOS notification when a new version is out. Click **Install** and PACE downloads it, checks that it is signed with the same certificate, replaces itself and reopens. Nothing is installed until you click. Your data and permissions are kept.
 
+## Support
+PACE Launcher is free. If it helps you, you can support its development through [Saweria](https://saweria.co/pacedev) (Indonesia) or [Ko-fi](https://ko-fi.com/pacedev) (international). Donations are optional and do not unlock extra features.
+
 ## License
 PACE Launcher is free to use and share, for personal and commercial work. See [LICENSE](LICENSE).
 

@@ -18,7 +18,7 @@ Everything lives on your Mac unless you turn on iCloud sync.
 
 ### Clipboard history
 - Copies that password managers mark as concealed or temporary are skipped, so passwords copied from them are not saved.
-- Everything else you copy is saved until you delete it, or until it is older than the period you set in **Settings › General › Clipboard History**. That can include sensitive text. Pinned clips are never deleted automatically.
+- Everything else you copy is saved until you delete it, or until it is older than the period you set in **Settings › Clipboard**. That can include sensitive text. Pinned clips are never deleted automatically.
 - If macOS asks before each paste from other apps, PACE pauses the history instead of asking on every copy.
 - Deleting a clip or a chat overwrites it in the database file. Image clips are files, and they are deleted. With iCloud sync on, a deleted clip stays in the clipboard backups until newer backups replace them (the 5 newest are kept).
 
@@ -43,7 +43,7 @@ These requests carry no cookies, no information about you and no system language
 
 The notification about a new version is created on your Mac from that answer. PACE uses no push notification service.
 
-Opening a quicklink or a release page hands the address to your browser.
+Opening a quicklink, a release page or a donation page hands the address to your browser.
 
 ## Claude usage (off by default)
 When you turn on **Settings › Claude Usage**, PACE writes a small script, `claude-status.sh`, and shows a setting that makes Claude Code use it as its status line. You add that setting yourself. Claude Code then hands the script its session details; the script saves only the plan limits, and PACE reads them from that file. PACE does not contact Anthropic and does not read your Claude account, its sign-in or your conversations.

@@ -47,7 +47,7 @@ Press **⌥Space** anywhere. The app you were using stays in front, so pasting a
 - **Optional iCloud sync** for snippets, notes, scripts and settings, with clipboard backups.
 
 ### In the notch
-- **Claude usage in the notch** (off by default): how much of your Claude plan's 5-hour session and week is used, when it resets, and a short message at 75, 90 and 100%. Claude Code reports the numbers through its status line; **Settings › Claude Usage** shows how to connect it.
+- **Claude usage in the notch** (off by default): how much of your Claude plan's 5-hour session and week is used, when it resets, and a short message at 75, 90 and 100%. PACE asks Claude Code for the numbers every 5 minutes and when you open the panel, and there is a refresh button. You need Claude Code, signed in with a Claude subscription.
 - **Keep Awake in the notch** (off by default): stops your Mac from sleeping for 5 minutes to 5 hours, or until you turn it off, with the display on or allowed to sleep. A cup beside the notch, which you can hide, shows while it is on; `caffeine` in the launcher turns it on and off.
 - **Music in the notch** (off by default): the song that is playing in any app, such as YouTube in your browser, with its picture, position, and buttons for previous, play and next. **Lyrics** are a switch of their own: PACE finds them by itself and follows the song line by line when the timing fits.
 

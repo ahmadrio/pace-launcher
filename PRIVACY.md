@@ -12,7 +12,7 @@ Everything lives on your Mac unless you turn on iCloud sync.
 | AI chats | `chat.sqlite` in the same folder |
 | Cached exchange rates | `exchange-rates.json` in the same folder |
 | Lyrics found before, and how far you moved their lines, up to about 5 MB. Songs are stored under a code, not by name | `lyrics.json` in the same folder |
-| Claude plan limits (two percentages and their reset times), when you connect Claude Code | `claude-usage.json` in the same folder, written by `claude-status.sh` |
+| Claude plan limits (two percentages and their reset times), when you add the optional status line to Claude Code | `claude-usage.json` in the same folder, written by `claude-status.sh` |
 | Snippets, notes, script commands, settings | `Snippets/`, `Notes/`, `Scripts/` and `settings.json` in the same folder, or in iCloud Drive › PACE Launcher when sync is on |
 | Things that belong to this Mac (sync on or off, extra script folders, window positions, first launch, last update check) | macOS preferences for `io.github.ahmadrio.PACELauncher` |
 
@@ -41,12 +41,18 @@ PACE connects to the internet for three things only:
 
 These requests carry no cookies, no information about you and no system language. They say `PACELauncher` as the client; lyrics requests add the app's version and the address of its GitHub page, because LRCLIB asks for that. As with any web request, the server sees your IP address.
 
+With **Settings › Claude Usage** on, Claude Code also connects to Anthropic when PACE asks it for your limits (see "Claude usage").
+
 The notification about a new version is created on your Mac from that answer. PACE uses no push notification service.
 
 Opening a quicklink, a release page or a donation page hands the address to your browser.
 
 ## Claude usage (off by default)
-When you turn on **Settings › Claude Usage**, PACE writes a small script, `claude-status.sh`, and shows a setting that makes Claude Code use it as its status line. You add that setting yourself. Claude Code then hands the script its session details; the script saves only the plan limits, and PACE reads them from that file. PACE does not contact Anthropic and does not read your Claude account, its sign-in or your conversations.
+When you turn on **Settings › Claude Usage**, PACE runs the Claude Code on your Mac with its `/usage` command: when PACE opens, every 5 minutes, when you open the panel at the notch, and when you choose Refresh. Claude Code asks Anthropic for your limits with its own sign-in, as it does when you type `/usage` yourself. This sends no message to Claude and uses nothing of your plan.
+
+PACE takes only the percentages and reset times of your session and week from the answer, and keeps them in memory until it quits. The rest of the answer, such as your spending and the tools you use, is neither saved nor logged. It runs in an empty folder, `Claude Usage/`, in PACE's data folder, and saves no session. PACE itself does not contact Anthropic and does not read your Claude account, its sign-in or your conversations.
+
+PACE also writes a small script, `claude-status.sh`, and shows a setting that makes Claude Code use it as its status line. That is optional, and you add the setting yourself. Claude Code then hands the script its session details; the script saves only the plan limits, and PACE reads them from that file.
 
 ## Music (off by default)
 When you turn on **Settings › Music**, PACE asks macOS which song or video is playing: its title, artist, picture and position, and the app it plays in. PACE shows this at the notch and forgets it when the song changes. It is not saved or logged, and it is only sent to look up lyrics, when you turn those on (see "Internet connections"). The buttons send play, pause, next and previous to that app.

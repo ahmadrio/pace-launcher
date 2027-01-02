@@ -34,9 +34,9 @@ The clipboard, usage and chat databases themselves never go to iCloud. Files in 
 PACE connects to the internet for three things only:
 
 1. **Exchange rates:** `GET https://open.er-api.com/v6/latest/USD`, only when a currency conversion is on screen and the saved rates are missing or older than 12 hours, or when you choose Retry. The request names no currency or amount.
-2. **Updates:** `GET https://api.github.com/repos/ahmadrio/pace-launcher/releases/latest`, about once a day (a day after GitHub last answered; a check that fails is tried again an hour later), and never while **Check for updates automatically** is off. **Check for Updates** asks right away when you choose it.
+2. **Updates:** `GET https://api.github.com/repos/ahmadrio/pace-launcher/releases/latest`, about once a day (a day after GitHub last answered; a check that fails is tried again an hour later), and never while **Update automatically** is off. **Check for Updates** asks right away when you choose it.
 
-   When you choose **Install**, PACE downloads that release's DMG from this repository on `github.com` (GitHub serves the file from its own download servers). Nothing is downloaded or installed until you do.
+   When there is a newer version, PACE downloads that release's DMG from this repository on `github.com` (GitHub serves the file from its own download servers) and installs it when you’re not using your Mac. While **Update automatically** is off, nothing is downloaded or installed until you choose **Install**. To tell whether the Mac is in use, PACE asks macOS how long ago the keyboard, mouse or trackpad was last touched, not what you typed or clicked. That stays on your Mac and is not saved.
 
 3. **Lyrics** (off by default): only while **Settings › Music › Show lyrics** is on, PACE looks up each new song once at `https://lrclib.net`, a free lyrics service. It sends the title, the artist (for a video, the channel) and the length, in at most three requests. PACE can't tell a song from other videos, so **the titles of videos that are not songs are sent too**. Ads, live streams, videos over 15 minutes, and anything you skip within two seconds are not sent.
 

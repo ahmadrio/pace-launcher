@@ -52,21 +52,23 @@ The Welcome window asks for the first and the third. The others are asked for wh
 Every release is signed with the same certificate, so these permissions stay in place when you update.
 
 ## Updates
-Once a day, PACE Launcher asks GitHub for the latest release of this repository. The request carries no information about you or your data, and nothing is downloaded or installed until you choose **Install**.
-- When a newer version exists, PACE tells you once with a macOS notification; click it to install the new version. macOS asks for your permission the first time, or when you choose **Allow Notifications…** in **Settings › General**. Without that permission PACE shows a short message instead.
+Once a day, PACE Launcher asks GitHub for the latest release of this repository. The request carries no information about you or your data. A newer version is downloaded and installs itself, without a click:
+- **PACE waits until you’re not using your Mac:** nobody has touched the keyboard, mouse or trackpad for 5 minutes, PACE’s windows are closed, and no script is running. It then replaces itself and reopens in the background. Keep Awake stays as it was. When you’re back, a short message says which version you have.
+- If that does not work, the copy you have keeps running. **Settings › General** shows the reason (`PACE-4003`), and PACE tries that version again a day later.
+- **Don’t want to wait?** PACE tells you about a new version once with a macOS notification; click it to install right away. macOS asks for your permission the first time, or when you choose **Allow Notifications…** in **Settings › General**. Without that permission PACE shows a short message instead.
 - The menu bar also gets **Install PACE Launcher <version>**.
-- **Install** downloads the new version, checks that it is signed with the same certificate as the copy you are using, replaces PACE and reopens it. You don't need **Open Anyway** again, because PACE has already checked the download. If something is wrong, the copy you have stays in place and PACE tells you why.
-- PACE waits with reopening while a snippet or quicklink is being edited or a script is running.
+- Either way, PACE checks that the download is signed with the same certificate as the copy you are using. You don't need **Open Anyway** again. If something is wrong, the copy you have stays in place; after a click on **Install**, PACE tells you why.
+- After a click on **Install**, PACE only waits with reopening while a snippet or quicklink is being edited or a script is running.
 - PACE can't replace itself when it runs from the DMG or from a folder you can't write to. The button then says **Download** and opens the release page.
 - Versions 1.1.0 and older only open the release page. Update those by hand once: quit PACE, drag the new copy to Applications, and choose **Open Anyway**.
 - **Check for Updates…** in the menu bar asks right away and tells you the result. "Check for Updates" in the launcher does the same; once a newer version is known, it is called "Install PACE Launcher <version>".
-- To stop the daily check, turn off **Check for updates automatically** in **Settings › General** or in the Welcome window. Check for Updates still works when you ask.
+- To decide yourself, turn off **Update automatically** in **Settings › General** or in the Welcome window. PACE then neither checks, downloads nor installs by itself. Check for Updates still works when you ask.
 
 ## Network access
 PACE Launcher connects to the internet only for:
 - **Exchange rates** (`open.er-api.com`), when a currency conversion is on screen and the saved rates are more than 12 hours old.
 - **Lyrics** (`lrclib.net`), only if you turn on **Settings › Music › Show lyrics**: the title, artist and length of what is playing.
-- **Updates** (`api.github.com` for the check; `github.com` for the download when you choose Install), as described above.
+- **Updates** (`api.github.com` for the check; `github.com` for the download), as described above.
 
 Opening a quicklink or a release page hands the address to your browser.
 

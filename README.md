@@ -61,10 +61,10 @@ The menu bar and the launcher have **Start Tour**, **Keyboard Shortcuts** and **
 </p>
 
 ## Privacy
-PACE has no account, no analytics and no tracking. Your data stays on your Mac unless you turn on iCloud sync. It connects to the internet for three things only: exchange rates when a currency conversion is on screen, updates (a daily check you can turn off, and the download when you choose Install), and lyrics, if you turn them on. Details are in [PRIVACY.md](PRIVACY.md).
+PACE has no account, no analytics and no tracking. Your data stays on your Mac unless you turn on iCloud sync. It connects to the internet for three things only: exchange rates when a currency conversion is on screen, updates (a daily check and the download of a new version, both of which you can turn off), and lyrics, if you turn them on. Details are in [PRIVACY.md](PRIVACY.md).
 
 ## Updates
-PACE checks GitHub once a day and sends a macOS notification when a new version is out. Click **Install** and PACE downloads it, checks that it is signed with the same certificate, replaces itself and reopens. Nothing is installed until you click. Your data and permissions are kept.
+PACE keeps itself up to date. It checks GitHub once a day, downloads a new version, checks that it is signed with the same certificate, and installs it when you’re not using your Mac. PACE then reopens in the background. A macOS notification tells you about the new version; click it, or **Install**, if you don’t want to wait. To decide yourself, turn off **Update automatically** in **Settings › General**. Your data and permissions are kept.
 
 ## Support
 PACE Launcher is free. If it helps you, you can support its development through [Saweria](https://saweria.co/pacedev) (Indonesia) or [Ko-fi](https://ko-fi.com/pacedev) (international). Donations are optional and do not unlock extra features.

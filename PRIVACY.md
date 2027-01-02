@@ -14,7 +14,8 @@ Everything lives on your Mac unless you turn on iCloud sync.
 | Lyrics found before, and how far you moved their lines, up to about 5 MB. Songs are stored under a code, not by name | `lyrics.json` in the same folder |
 | Claude plan limits (two percentages and their reset times), when you add the optional status line to Claude Code | `claude-usage.json` in the same folder, written by `claude-status.sh` |
 | Snippets, notes, script commands, settings | `Snippets/`, `Notes/`, `Scripts/` and `settings.json` in the same folder, or in iCloud Drive › PACE Launcher when sync is on |
-| Things that belong to this Mac (sync on or off, extra script folders, window positions, first launch, last update check) | macOS preferences for `io.github.ahmadrio.PACELauncher` |
+| Which steps of the tour you have seen | `Tips/` in the same folder |
+| Things that belong to this Mac (sync on or off, extra script folders, window positions, first launch, whether the tour was offered, which permissions worked, last update check) | macOS preferences for `io.github.ahmadrio.PACELauncher` |
 
 ### Clipboard history
 - Copies that password managers mark as concealed or temporary are skipped, so passwords copied from them are not saved.
@@ -68,8 +69,8 @@ PACE asks for these in **System Settings › Privacy & Security**. Each one is u
 
 | Permission | Used for |
 |---|---|
-| Accessibility | Pasting into the app you were using, moving and resizing windows, Lock Screen and Log Out. |
-| Input Monitoring | Expanding snippet keywords as you type. PACE keeps only the last few typed characters in memory to spot your keywords; it never saves, logs or sends them. |
+| System & App Protection Override (Device Control and Data Access in macOS 27.0–27.2) | Pasting into the app you were using, moving and resizing windows, Lock Screen and Log Out. |
+| Input Monitoring | Expanding snippet keywords as you type. PACE listens only while a snippet has a keyword. It keeps only the last few typed characters in memory to spot your keywords; it never saves, logs or sends them. |
 | Paste from Other Apps | Clipboard history. |
 | Automation | Restart, Shut Down, Empty Trash and Toggle Dark Mode (System Events, Finder and the login window). |
 

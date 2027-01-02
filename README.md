@@ -52,10 +52,12 @@ Press **⌥Space** anywhere. The app you were using stays in front, so pasting a
 - **Music in the notch** (off by default): the song that is playing in any app, such as YouTube in your browser, with its picture, position, and buttons for previous, play and next. **Lyrics** are a switch of their own: PACE finds them by itself and follows the song line by line when the timing fits.
 
 ## First launch
-A welcome window explains where PACE lives (the menu bar; there is no Dock icon), how to open it, and what each permission is for, with its live status. Reopen it any time with **Welcome & Permissions…** in the menu bar.
+A short welcome shows how to open PACE and where it lives (the menu bar; there is no Dock icon), and helps you allow the two permissions it needs for pasting and clipboard history. Then it offers a tour of the launcher, the notch and the menu bar. You can skip the tour with Esc.
+
+The menu bar and the launcher have **Start Tour**, **Keyboard Shortcuts** and **Check Permissions** whenever you want them again.
 
 <p align="center">
-  <img src="docs/images/welcome.png" width="420" alt="The welcome window listing Accessibility, Input Monitoring, Paste from Other Apps and Automation with their status">
+  <img src="docs/images/welcome.png" width="420" alt="The welcome window: the shortcut that opens PACE, its place in the menu bar, and that your data stays on your Mac">
 </p>
 
 ## Privacy

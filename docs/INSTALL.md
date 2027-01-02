@@ -25,12 +25,12 @@ PACE Launcher is free. It is not notarized by Apple, because that needs a paid A
 1. Open PACE Launcher from Applications. macOS says it could not verify the app. Click **Done**.
 2. Open **System Settings › Privacy & Security** and scroll down to **Security**.
 3. Next to the message about PACE Launcher, click **Open Anyway**, then confirm with your password or Touch ID.
-4. PACE Launcher starts, and its **Welcome** window opens. It shows:
-   - that PACE lives in the menu bar (there is no Dock icon), and that **⌥Space** opens the launcher
-   - each permission, what it is for, and whether it is granted; the status updates while the window is open
-   - the update setting (see "Updates" below)
+4. PACE Launcher starts, and its **Welcome** window opens. It has up to three pages:
+   - how to open the launcher (**⌥Space**) and where PACE lives (the menu bar; there is no Dock icon)
+   - the two permissions PACE needs for pasting and clipboard history; the status updates while the window is open
+   - the update setting (see "Updates" below), and a short tour. ↩ goes to the next step, Esc skips the tour.
 
-   Reopen it any time with **Welcome & Permissions…** in the menu bar, or "Welcome & Permissions" in the launcher.
+**Start Tour**, **Keyboard Shortcuts…** and **Check Permissions…** are always in the menu bar, and in the launcher under the same names.
 
 You approve each new version this way once.
 
@@ -40,12 +40,12 @@ xattr -dr com.apple.quarantine "/Applications/PACE Launcher.app"
 ```
 
 ## 4. Permissions
-PACE Launcher asks for these when a feature first needs them, and the Welcome window lists them with buttons to the right System Settings pane. You can change them any time in **System Settings › Privacy & Security**.
+The Welcome window asks for the first and the third. The others are asked for when you first use their feature. **Check Permissions…** lists all four with their status, what to do, and a button to System Settings. You can change them any time in **System Settings › Privacy & Security**.
 
 | Permission | Used for |
 |---|---|
-| Accessibility | Pasting into the app you were using, moving and resizing windows, Lock Screen and Log Out. |
-| Input Monitoring | Expanding snippet keywords as you type. |
+| System & App Protection Override<br>(**Device Control and Data Access** in macOS 27.0–27.2) | Pasting into the app you were using, moving and resizing windows, Lock Screen and Log Out. From macOS 27.3 on, click **+**, choose PACE Launcher, then **Override System Protections**. With **Choose Apps** instead, it works only in the apps you pick. |
+| Input Monitoring | Expanding snippet keywords as you type. Needed once a snippet has a keyword. |
 | Paste from Other Apps | Clipboard history. If macOS is set to ask each time, PACE pauses the history instead of asking on every copy. |
 | Automation | Restart, Shut Down, Empty Trash and Toggle Dark Mode. It controls System Events, Finder and the login window. macOS asks the first time you use one of these. |
 
@@ -87,7 +87,7 @@ Your data and settings are kept.
    ```
    If you turned on iCloud sync, also delete the **PACE Launcher** folder in iCloud Drive.
 4. Remove PACE Launcher from these lists under **System Settings › Privacy & Security**:
-   - Accessibility
+   - System & App Protection Override (Device Control and Data Access in macOS 27.0–27.2)
    - Input Monitoring
    - Automation
 
